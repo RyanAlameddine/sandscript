@@ -59,7 +59,7 @@ const buildJob = async (doc: ScriptDoc, kind: OfficialKind, size: PageSize): Pro
   const has = new Set(pictures.map(([id]) => id))
   const script = (toScriptJson({ ...doc, meta: { ...doc.meta, imageBaseUrl: undefined } }) as OfficialJob['script'])
     .map((c) => (typeof c === 'object' && c.id !== '_meta' ? { ...c, image: has.has(String(c.id)) ? `/external-images/${String(c.id)}` : undefined } : c))
-  return { base: asset(''), script, options: toolOptions(kind, size), icons: officialIcons(doc), pictures }
+  return { base: asset('.'), script, options: toolOptions(kind, size), icons: officialIcons(doc), pictures }
 }
 
 /** Turns the engine's one long drawing into a document with a section per page, like those from buildDocument. */

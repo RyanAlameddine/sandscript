@@ -27,7 +27,8 @@ try {
   step('typing straight away names a new character, and it lands on the script')
 
   await page.getByLabel('Script name').fill('Desert Test')
-  await page.waitForTimeout(700); await page.reload(); await page.waitForSelector('.app')
+  await page.waitForTimeout(700); await page.goto(`${page.url()}?from=chat`); // as links shared elsewhere often end
+  await page.waitForSelector('.app')
   assert.equal(await store((s) => s.getState().doc.meta.name), 'Desert Test')
   assert.equal(await store((s) => s.getState().doc.characterIds.length), 8)
   step('work survives a reload')
