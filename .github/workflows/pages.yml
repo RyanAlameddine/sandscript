@@ -21,8 +21,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Only the official data. The script checker has no licence, so a published site must not include it until its
-      # authors agree; the app hides the check when it is absent. To include it, drop the path from this command.
+      # Only the official data. The script checker has no licence, so it isn't copied into the site; the published app
+      # loads it from its authors' repository instead (src/lib/scriptCheck.ts).
       - run: git submodule update --init --depth 1 vendor/botc-release
       - uses: actions/setup-node@v4
         with:

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -29,7 +30,11 @@ const officialIcons = (): Plugin => {
   }
 }
 
+/** The commit of the script checker submodule, known even when it isn't checked out. */
+const checkerCommit = execFileSync('git', ['ls-tree', 'HEAD', 'vendor/botcscriptcheck'], { cwd: import.meta.dirname, encoding: 'utf8' }).split(/\s+/)[2] ?? ''
+
 export default defineConfig({
+  define: { __CHECKER_COMMIT__: JSON.stringify(checkerCommit) },
   // Relative URLs, so the site works at any path, e.g. user.github.io/repo/.
   base: './',
   plugins: [react(), officialIcons()],

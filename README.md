@@ -21,7 +21,7 @@ npm run dev
 
 ## Script check
 
-The Build screen runs the [BOTC Script Checker](https://github.com/botcscriptcheck/botcscriptcheck.github.io) as you edit, straight from the `vendor/botcscriptcheck` submodule (`src/lib/scriptCheck.ts`). To take a newer version: `git submodule update --remote vendor/botcscriptcheck`. It has no licence, so get its authors' agreement before publishing a site that includes it.
+The Build screen runs the [BOTC Script Checker](https://github.com/botcscriptcheck/botcscriptcheck.github.io) as you edit, straight from the `vendor/botcscriptcheck` submodule (`src/lib/scriptCheck.ts`). To take a newer version: `git submodule update --remote vendor/botcscriptcheck`. It has no licence, so the published site doesn't contain a copy; it loads the same version from the authors' repository when someone opens it.
 
 ## Official characters
 

@@ -1,11 +1,11 @@
 /** The selected character, or what to look at before exporting. */
 import X from 'lucide-react/icons/x'
 import type { Character } from '@shared/types'
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { artUrl } from '../lib/art'
 import { OFFICIAL_BY_ID, TEAM_INFO } from '../lib/data'
 import { activeJinxes, getCharacter, type ActiveJinx } from '../lib/doc'
-import { checkerAvailable, checkScript, type CheckResult } from '../lib/scriptCheck'
+import { checkerAvailable, checkScript, loadChecker, type CheckResult } from '../lib/scriptCheck'
 import { validate, type Issue } from '../lib/validate'
 import { useStore } from '../store'
 import { Button } from '../ui'
@@ -72,13 +72,18 @@ const CHECKS: [CheckResult['severity'], string][] = [['error', 'Problems'], ['wa
 /** Results of the BOTC Script Checker, in its own words. They never block an export. */
 const ScriptCheck = (): ReactNode => {
   const doc = useStore((s) => s.doc)
-  const results = useMemo(() => checkScript(doc), [doc])
-  if (!checkerAvailable || !doc.characterIds.length) return null
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(checkerAvailable() ? 'ready' : 'loading')
+  const load = (): void => { setStatus('loading'); void loadChecker().then((ok) => setStatus(ok ? 'ready' : 'failed')) }
+  useEffect(() => { if (!checkerAvailable()) load() }, [])
+  const results = useMemo(() => (status === 'ready' ? checkScript(doc) : []), [doc, status])
+  if (!doc.characterIds.length) return null
   return (
     <div className="build-check">
       <h2>Script check</h2>
       <p className="build-check__source">By <a href="https://github.com/botcscriptcheck/botcscriptcheck.github.io" target="_blank" rel="noreferrer">BOTC Script Checker</a>. Advice only; you can always export.</p>
-      {!results.length && <p className="build-overview__clear">Nothing found.</p>}
+      {status === 'loading' && <p className="build-overview__clear">Loading the checker…</p>}
+      {status === 'failed' && <><p className="build-overview__clear">The checker couldn't load. Check your connection.</p><Button size="sm" onClick={load}>Try again</Button></>}
+      {status === 'ready' && !results.length && <p className="build-overview__clear">Nothing found.</p>}
       {CHECKS.map(([severity, label]) => {
         const items = results.filter((r) => r.severity === severity)
         return items.length > 0 && <section key={severity}><h3 data-severity={severity}>{label}</h3><ul className="build-check__list">{items.map((r, i) => <li key={i}>{r.message}</li>)}</ul></section>
