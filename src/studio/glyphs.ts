@@ -192,3 +192,7 @@ export const GLYPHS: Glyph[] = [
   g('fan', 'Court fan', 'lady courtesan noble gossip secret fashion', carve('fan',
     p('M50 92 3 44C14 22 32 12 50 12 68 12 86 22 97 44Z'), '', `<path d="M50 68a18 18 0 0 0-14 7L50 90l14-15a18 18 0 0 0-14-7Z" opacity="0"/>${[-36, -24, -12, 0, 12, 24, 36].map((a) => `<g transform="rotate(${a} 50 92)">${p(lens(50, 16, 50, 44, 50, 78, 1.3))}</g>`).join('')}` + cutLine('M21 62C36 46 64 46 79 62', 2.4)) + '<circle cx="50" cy="91" r="6"/>')
 ]
+
+/** A glyph as a standalone file, with the margin official icons have, so that it comes out the same size beside them. */
+export const glyphFile = (glyph: Glyph, color: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -22 144 144" width="512" height="512" fill="${color}">${glyph.body.replaceAll('currentColor', color)}</svg>`

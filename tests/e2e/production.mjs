@@ -36,7 +36,7 @@ try {
   await page.getByRole('button', { name: 'Sheet', exact: true }).click()
   await page.waitForTimeout(800); await shot('4-sheet')
   const frame = page.frameLocator('iframe').first()
-  assert.match(await frame.locator('body').innerText(), /Desert Test/i)
+  assert.match(await frame.locator('body').innerText(), /Desert Test/)
   assert.equal(await frame.locator('body').evaluate(async (b) => { await b.ownerDocument.fonts.ready; return [...b.ownerDocument.images].filter((i) => i.naturalWidth === 0).length }), 0)
   step('sheet renders with its art')
 

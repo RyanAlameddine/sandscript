@@ -8,22 +8,19 @@ import { documentCss, fontCss, type PaperStyle } from './doc-css'
 import { NightPages } from './doc-night'
 import { ART_SCALE } from './doc-parts'
 import { SheetPages } from './doc-sheet'
-import { StandardPages } from './doc-standard'
 import { TokenPages } from './doc-tokens'
 
 export type DocumentKind = 'sheet' | 'night' | 'almanac' | 'tokens'
-export interface DocumentOptions { pageSize: PageSize; /** Look of the pages; the official format unless told otherwise. */ style?: PaperStyle }
+export interface DocumentOptions { pageSize: PageSize; /** Paper look of the sheet. */ style?: PaperStyle }
 
 export const DOCUMENT_NAMES: Record<DocumentKind, string> = { sheet: 'Player sheet', night: 'Night sheet', almanac: 'Almanac', tokens: 'Tokens' }
 
 /** A complete, self-contained HTML document (absolute asset URLs, inline CSS, @page size, no scripts). */
 export const buildDocument = (doc: ScriptDoc, kind: DocumentKind, options: DocumentOptions): string => {
   const size = options.pageSize
-  const standard = (options.style ?? 'standard') === 'standard'
-  // The official format only covers the sheet.
-  const paper = standard ? 'plain' : options.style!
+  const paper = options.style ?? 'desert'
   const pages: Record<DocumentKind, () => ReactNode> = {
-    sheet: () => (standard ? <StandardPages doc={doc} size={size} /> : <SheetPages doc={doc} size={size} paper={paper} />),
+    sheet: () => <SheetPages doc={doc} size={size} paper={paper} />,
     night: () => <NightPages doc={doc} size={size} paper={paper} />,
     almanac: () => <AlmanacPages doc={doc} size={size} paper={paper} />,
     tokens: () => <TokenPages doc={doc} size={size} />

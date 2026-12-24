@@ -16,7 +16,7 @@ The bar: it looks designed rather than templated, a first-time user can build a 
 | Script building | `src/build/` |
 | Homebrew studio, gallery, glyphs | `src/studio/` |
 | Night order | `src/night/` |
-| Sheet preview, printable documents, export, share links | `src/output/` |
+| Sheet preview, printable documents, export, share links, hand-off to the official Script Tool | `src/output/` |
 
 ## Rules
 

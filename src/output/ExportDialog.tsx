@@ -5,6 +5,7 @@ import { validate } from '../lib/validate'
 import { useStore } from '../store'
 import { Button, Dialog, Field, Segmented } from '../ui'
 import { buildDocument, printDocument, type DocumentKind } from './documents'
+import { OfficialPdf } from './OfficialPdf'
 import { downloadIconPack, downloadSheetPng, fileBase, localIcons, scriptJsonText, type IconChoice } from './export-files'
 import './export.css'
 import { createShareLink } from './share'
@@ -21,9 +22,9 @@ const Part = ({ title, about, children }: { title: string; about: ReactNode; chi
 export const ExportDialog = (): ReactNode => {
   const doc = useStore((s) => s.doc)
   const pageSize = useStore((s) => s.settings.pageSize)
-  const sheetStyle = useStore((s) => s.settings.sheetStyle)
-  const paperStyle = useStore((s) => s.settings.paperStyle)
+  const style = useStore((s) => s.settings.paperStyle)
   const { setExportOpen, setMeta, setSettings, openStudio, saveProject, toast } = useStore.getState()
+  const [official, setOfficial] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [icons, setIcons] = useState<IconChoice>(() => (doc.meta.imageBaseUrl ? 'host' : 'none'))
   /** Shown for copying by hand when the browser refuses. */
@@ -53,6 +54,8 @@ export const ExportDialog = (): ReactNode => {
       </Dialog>
     )
   }
+
+  if (official) return <OfficialPdf onClose={() => setOfficial(false)} />
 
   return (
     <Dialog title="Export" width={640} onClose={() => setExportOpen(false)}>
@@ -93,16 +96,19 @@ export const ExportDialog = (): ReactNode => {
           </div>
         </section>
 
-        <Part title="Print or PDF" about="For a PDF, choose “Save as PDF” in the print dialog.">
+        <Part title="Official PDF" about="The standard sheets, made by the official Script Tool.">
+          <Button disabled={!!errors.length} onClick={() => setOfficial(true)}>Get the PDF</Button>
+        </Part>
+        <Part title="Print the Sandscript version" about="For a PDF, choose “Save as PDF” in the print dialog.">
           <Segmented label="Paper size" options={[{ id: 'A4', label: 'A4' }, { id: 'Letter', label: 'Letter' }]} value={pageSize} onChange={(v) => setSettings({ pageSize: v })} />
           <div className="export-actions export-actions--print">
             {PRINTS.filter((p) => p.kind !== 'almanac' || hasHomebrew).map((p) => (
-              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => printDocument(buildDocument(doc, p.kind, { pageSize, style: p.kind === 'sheet' ? sheetStyle : paperStyle }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
+              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => printDocument(buildDocument(doc, p.kind, { pageSize, style }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
             ))}
           </div>
         </Part>
-        <Part title="Picture" about="The script sheet as PNG pages, for chats and posts.">
-          <Button disabled={!!busy} onClick={() => void run('png', () => downloadSheetPng(doc, { pageSize, style: sheetStyle }), "Couldn't make the picture.")}>{label('png', 'Download PNG')}</Button>
+        <Part title="Picture" about="The script sheet as a PNG, for chats and posts.">
+          <Button disabled={!!busy} onClick={() => void run('png', () => downloadSheetPng(doc, { pageSize, style }), "Couldn't make the picture.")}>{label('png', 'Download PNG')}</Button>
         </Part>
         <Part title="Share link" about={<>Opens a copy in Sandscript. Nothing is uploaded.{link.warnings.map((w) => <span key={w} className="export-warning">{w}</span>)}</>}>
           <Button disabled={!!busy} onClick={() => void run('link', async () => {

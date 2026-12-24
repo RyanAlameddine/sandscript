@@ -2,17 +2,13 @@ import type { CharacterArt, CustomCharacter } from '@shared/types'
 import Search from 'lucide-react/icons/search'
 import Upload from 'lucide-react/icons/upload'
 import { useMemo, useState, type ReactNode } from 'react'
-import { TEAM_INK } from '../lib/art'
+import { INKS, TEAM_INK } from './inks'
 import { TEAM_INFO } from '../lib/data'
 import { pickImage } from '../lib/platform'
 import { Button, Field, Segmented } from '../ui'
 import { GLYPHS } from './glyphs'
 import { matches } from './logic'
 
-export const INKS: { name: string; color: string }[] = [
-  { name: 'Black', color: '#2b2118' }, { name: 'Blue', color: '#1f65a8' }, { name: 'Teal', color: '#1b7078' }, { name: 'Green', color: '#4c7a35' },
-  { name: 'Gold', color: '#9a6d0e' }, { name: 'Rust', color: '#b0500f' }, { name: 'Red', color: '#8f1d1a' }, { name: 'Violet', color: '#6d3f8f' }
-]
 type Mode = 'glyph' | 'image' | 'url'
 const MODES: { id: Mode; label: string }[] = [{ id: 'glyph', label: 'Symbols' }, { id: 'image', label: 'Your picture' }, { id: 'url', label: 'Web address' }]
 const isHttp = (url: string): boolean => /^https?:\/\/\S+$/i.test(url.trim())

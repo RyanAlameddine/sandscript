@@ -2,6 +2,7 @@ import type { PageSize } from '@shared/types'
 import ImageDown from 'lucide-react/icons/image-down'
 import Minus from 'lucide-react/icons/minus'
 import Plus from 'lucide-react/icons/plus'
+import FileText from 'lucide-react/icons/file-text'
 import Printer from 'lucide-react/icons/printer'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { download, downloadZip } from '../lib/platform'
@@ -9,17 +10,17 @@ import { useStore } from '../store'
 import { Button, Empty, Segmented } from '../ui'
 import type { PaperStyle } from './doc-css'
 import { PAPER } from './doc-flow'
+import { OfficialPdf } from './OfficialPdf'
 import { DOCUMENT_NAMES, buildDocument, documentToPngs, mendPictures, printDocument, type DocumentKind } from './documents'
 import './sheet.css'
 
 const KINDS: { id: DocumentKind; about: string }[] = [
-  { id: 'sheet', about: 'Every character and ability, with the night order on the back' },
-  { id: 'night', about: 'What to do at each step, for the Storyteller' },
+  { id: 'sheet', about: 'Every character and ability, for your players' },
+  { id: 'night', about: 'Who wakes when, for the Storyteller' },
   { id: 'almanac', about: 'Your homebrew characters, explained' },
   { id: 'tokens', about: 'Character and reminder tokens to cut out' }
 ]
-const STYLES: { id: Exclude<PaperStyle, 'standard'>; label: string }[] = [{ id: 'desert', label: 'Desert' }, { id: 'parchment', label: 'Parchment' }, { id: 'plain', label: 'Plain' }]
-const SHEET_STYLES: { id: PaperStyle; label: string }[] = [{ id: 'standard', label: 'Standard' }, ...STYLES]
+const STYLES: { id: PaperStyle; label: string }[] = [{ id: 'desert', label: 'Desert' }, { id: 'parchment', label: 'Parchment' }, { id: 'plain', label: 'Plain' }]
 const SIZES: { id: PageSize; label: string }[] = [{ id: 'A4', label: 'A4' }, { id: 'Letter', label: 'Letter' }]
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3]
 const FIT_LIMIT = 1.3
@@ -113,9 +114,10 @@ export const SheetView = (): ReactNode => {
   const openStudio = useStore((s) => s.openStudio)
   const toast = useStore((s) => s.toast)
   const [kind, setKind] = useState(remembered.kind)
-  const style = useStore((s): PaperStyle => (kind === 'sheet' ? s.settings.sheetStyle : s.settings.paperStyle))
+  const style = useStore((s) => s.settings.paperStyle)
   const [zoom, setZoom] = useState(remembered.zoom)
   const [fit, setFit] = useState(1)
+  const [official, setOfficial] = useState(false)
   const [busy, setBusy] = useState<'print' | 'picture' | null>(null)
   useEffect(() => { Object.assign(remembered, { kind, zoom }) }, [kind, zoom])
 
@@ -165,17 +167,17 @@ export const SheetView = (): ReactNode => {
           {KINDS.map((k) => <button key={k.id} type="button" aria-pressed={k.id === kind} onClick={() => setKind(k.id)}><strong>{DOCUMENT_NAMES[k.id]}</strong><span>{k.about}</span></button>)}
         </div>
         <div className="sheet__options">
-          {kind !== 'tokens' && <div className="sheet__option" data-many={kind === 'sheet'}><span>Look</span>{kind === 'sheet'
-            ? <Segmented label="Look" options={SHEET_STYLES} value={style} onChange={(sheetStyle) => setSettings({ sheetStyle })} />
-            : <Segmented label="Look" options={STYLES} value={style as typeof STYLES[number]['id']} onChange={(paperStyle) => setSettings({ paperStyle })} />}</div>}
+          {kind !== 'tokens' && <div className="sheet__option"><span>Look</span><Segmented label="Look" options={STYLES} value={style} onChange={(paperStyle) => setSettings({ paperStyle })} /></div>}
           <div className="sheet__option"><span>Paper</span><Segmented label="Paper size" options={SIZES} value={pageSize} onChange={(size) => setSettings({ pageSize: size })} /></div>
         </div>
         <div className="sheet__actions">
-          <Button variant="primary" disabled={!!busy || noHomebrew} onClick={() => void print()}><Printer size={16} />{busy === 'print' ? 'Preparing…' : 'Print or save as PDF'}</Button>
+          {kind !== 'almanac' && kind !== 'tokens' && <Button variant="primary" onClick={() => setOfficial(true)}><FileText size={16} />Official PDF</Button>}
+          <Button variant={kind === 'almanac' || kind === 'tokens' ? 'primary' : undefined} disabled={!!busy || noHomebrew} onClick={() => void print()}><Printer size={16} />{busy === 'print' ? 'Preparing…' : 'Print this version'}</Button>
           <Button disabled={!!busy || noHomebrew} onClick={() => void save()}><ImageDown size={16} />{busy === 'picture' ? 'Drawing the pages…' : pages > 1 ? 'Save as pictures' : 'Save as picture'}</Button>
           {kind === 'tokens' && <p>Print at 100% so the tokens come out at 45 and 25 mm.</p>}
         </div>
       </aside>
+      {official && <OfficialPdf onClose={() => setOfficial(false)} />}
       <div className="sheet__main">
         {noHomebrew
           ? <Empty title="No homebrew on this script"><p>The almanac introduces characters your players haven't met before. Official characters aren't reprinted.</p><Button variant="primary" onClick={() => openStudio()}>Create a character</Button></Empty>

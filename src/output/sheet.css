@@ -11,7 +11,6 @@
 .sheet__option { display: grid; gap: 5px; justify-items: start; }
 .sheet__option > span { font-size: var(--text-sm); font-weight: 550; color: var(--text-2); }
 .sheet__option .seg { max-width: 100%; }
-@media (min-width: 861px) { .sheet__option[data-many='true'] .seg { display: grid; grid-template-columns: 1fr 1fr; height: auto; } }
 .sheet__actions { display: grid; gap: var(--s2); padding: 0 12px; }
 .sheet__actions p { font-size: var(--text-sm); color: var(--text-2); }
 
@@ -35,7 +34,7 @@
   .sheet__kinds strong { font-size: 14.5px; } .sheet__kinds span { display: none; }
   .sheet__options { display: flex; justify-content: space-between; gap: var(--s2); padding: 0; }
   .sheet__option > span { display: none; }
-  .sheet__options .seg button { height: 36px; padding: 0 8px; } .sheet__option[data-many='true'] .seg button, .sheet__option[data-many='true'] + .sheet__option .seg button { padding: 0 6px; font-size: 13px; }
+  .sheet__options .seg button { height: 36px; padding: 0 8px; }
   .sheet__actions { grid-template-columns: 1fr 1fr; padding: 0; } .sheet__actions .btn { height: 42px; padding: 0 6px; } .sheet__actions p { grid-column: 1 / -1; }
   .sheet__stage { padding: var(--s3) 0; scrollbar-gutter: auto; }
   .sheet__status { min-height: 44px; } .sheet__status .btn { min-width: 40px; height: 40px; }

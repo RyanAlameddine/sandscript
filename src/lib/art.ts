@@ -1,12 +1,10 @@
 /** Resolves a character to an <img src>. Synchronous, and valid in both the app and print documents. */
 import type { Character, CustomCharacter, Team } from '@shared/types'
 import { GLYPHS } from '../studio/glyphs'
+import { TEAM_INK } from '../studio/inks'
 import { asset } from './platform'
 
-/** Print colours of the official icons. */
-export const TEAM_INK: Record<Team, string> = {
-  townsfolk: '#1f65a8', outsider: '#3b8fb5', minion: '#a02a24', demon: '#7e1414', traveller: '#7a4a9c', fabled: '#a87b16', loric: '#4c7a35'
-}
+export { TEAM_INK }
 const NEUTRAL: Team[] = ['traveller', 'fabled', 'loric']
 const GOOD: Team[] = ['townsfolk', 'outsider']
 

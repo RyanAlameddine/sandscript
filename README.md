@@ -4,7 +4,7 @@ A visual script builder for Blood on the Clocktower: **https://ryanalameddine.gi
 
 Mix official characters with your own, set the night order, then print it or export it for the official app.
 
-Everything runs in the browser. Scripts are kept on your device and never uploaded.
+Everything runs in the browser, and scripts are kept on your device. The one exception is **Official PDF**: it opens your script in the [official Script Tool](https://script.bloodontheclocktower.com/), which makes the standard PDF, so that site receives the script (`src/output/script-tool.ts`).
 
 ## Run it
 
