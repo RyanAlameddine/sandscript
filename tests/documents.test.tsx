@@ -6,6 +6,7 @@ import { flow, type Block } from '@/output/doc-flow'
 import { lineCount } from '@/output/doc-metrics'
 import { layoutNight } from '@/output/doc-night'
 import { layoutSheet } from '@/output/doc-sheet'
+import { layoutFront, layoutNotes, rulesOnFront } from '@/output/doc-standard'
 import { layoutTokens } from '@/output/doc-tokens'
 import { buildDocument, type DocumentKind } from '@/output/documents'
 // @ts-expect-error plain JavaScript, shared with the browser test
@@ -33,7 +34,7 @@ describe('buildDocument', () => {
     }
   })
   it('never prints private notes', () => {
-    for (const kind of KINDS) for (const style of ['desert', 'parchment', 'plain'] as const) {
+    for (const kind of KINDS) for (const style of ['standard', 'desert', 'parchment', 'plain'] as const) {
       expect(buildDocument(withCustom({ notes: 'SECRET-NOTE' }), kind, { pageSize: 'Letter', style })).not.toContain('SECRET-NOTE')
     }
   })
@@ -45,10 +46,29 @@ describe('buildDocument', () => {
     expect(buildDocument(SMALL, 'sheet', { pageSize: 'Letter' })).toContain('@page { size: 8.5in 11in; margin: 0; }')
   })
   it('prints every character once, with travellers, jinxes and homebrew rules', () => {
-    const html = buildDocument(EXTRAS, 'sheet', { pageSize: 'A4' })
+    const html = buildDocument(EXTRAS, 'sheet', { pageSize: 'A4', style: 'desert' })
     for (const id of EXTRAS.characterIds) expect(html.split(`data-character="${id}"`), id).toHaveLength(2)
     expect(html).toContain('Homebrew rules')
     expect(html).toContain('Reverend Mother and Imp:')
+  })
+  it('prints the official format unless told otherwise: characters, then both nights, jinxes and travellers', () => {
+    const html = buildDocument(EXTRAS, 'sheet', { pageSize: 'A4' })
+    expect(pageCount(html)).toBe(2)
+    for (const id of EXTRAS.characterIds) expect(html.split(`data-character="${id}"`), id).toHaveLength(2)
+    const [, front, back] = html.split('<section class="page"')
+    expect(front).toContain('call for a sandstorm')
+    expect(front).not.toContain('data-character="beggar"')
+    for (const text of ['data-night="firstNight"', 'data-night="otherNight"', 'data-character="beggar"', 'she learns which player chose her']) expect(back).toContain(text)
+  })
+  it('moves long homebrew rules to the back and never drops a jinx', () => {
+    const wordy = withCustom({}, { bootlegger: ['The worm turns beneath the sand. '.repeat(12)] })
+    expect(rulesOnFront(wordy, 'A4')).toBe(false)
+    expect(buildDocument(wordy, 'sheet', { pageSize: 'A4' }).split('<section class="page"')[2]).toContain('The worm turns')
+    const jinxed = withCustom({ jinxes: OFFICIAL.slice(0, 60).map((c) => ({ id: c.id, reason: `With ${c.id}: the storm decides, and nobody at the table may argue about it until dusk.` })) })
+    jinxed.characterIds = [...new Set([...jinxed.characterIds, ...OFFICIAL.slice(0, 60).map((c) => c.id)])]
+    expect(layoutNotes(jinxed, 'Letter').rest.length).toBeGreaterThan(0)
+    const html = buildDocument(jinxed, 'sheet', { pageSize: 'Letter' })
+    for (const c of OFFICIAL.slice(0, 60)) expect(html).toContain(`With ${c.id}: the storm`)
   })
   it('explains only homebrew in the almanac', () => {
     const html = buildDocument(FULL, 'almanac', { pageSize: 'A4' })
@@ -86,6 +106,14 @@ describe('pagination', () => {
   it('shrinks the type rather than cutting off an enormous ability', () => {
     const { pages } = layoutSheet(withCustom({ ability: 'The worm turns beneath the sand. '.repeat(300) }), 'A4', 'desert')
     expect(pages.every((p) => p.left >= 0)).toBe(true)
+  })
+  it('fits the official format on the page, however much there is', () => {
+    const all = { ...emptyDoc(), characterIds: OFFICIAL.map((c) => c.id) }
+    const wordy = withCustom({ ability: 'The worm turns beneath the sand. '.repeat(200) })
+    for (const page of ['A4', 'Letter'] as const) {
+      for (const doc of [SMALL, FULL, EXTRAS, HUGE, all, wordy, emptyDoc()]) expect(layoutFront(doc, page).pages.every((p) => p.left >= 0)).toBe(true)
+      for (const doc of [FULL, EXTRAS]) { const front = layoutFront(doc, page); expect(front.pages).toHaveLength(1); expect(front.b).toBeGreaterThanOrEqual(7) }
+    }
   })
   it('keeps tokens on the paper', () => {
     for (const [page, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]] as const) {

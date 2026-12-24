@@ -21,7 +21,8 @@ const Part = ({ title, about, children }: { title: string; about: ReactNode; chi
 export const ExportDialog = (): ReactNode => {
   const doc = useStore((s) => s.doc)
   const pageSize = useStore((s) => s.settings.pageSize)
-  const style = useStore((s) => s.settings.paperStyle)
+  const sheetStyle = useStore((s) => s.settings.sheetStyle)
+  const paperStyle = useStore((s) => s.settings.paperStyle)
   const { setExportOpen, setMeta, setSettings, openStudio, saveProject, toast } = useStore.getState()
   const [busy, setBusy] = useState<string | null>(null)
   const [icons, setIcons] = useState<IconChoice>(() => (doc.meta.imageBaseUrl ? 'host' : 'none'))
@@ -96,12 +97,12 @@ export const ExportDialog = (): ReactNode => {
           <Segmented label="Paper size" options={[{ id: 'A4', label: 'A4' }, { id: 'Letter', label: 'Letter' }]} value={pageSize} onChange={(v) => setSettings({ pageSize: v })} />
           <div className="export-actions export-actions--print">
             {PRINTS.filter((p) => p.kind !== 'almanac' || hasHomebrew).map((p) => (
-              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => printDocument(buildDocument(doc, p.kind, { pageSize, style }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
+              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => printDocument(buildDocument(doc, p.kind, { pageSize, style: p.kind === 'sheet' ? sheetStyle : paperStyle }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
             ))}
           </div>
         </Part>
-        <Part title="Picture" about="The script sheet as a PNG, for chats and posts.">
-          <Button disabled={!!busy} onClick={() => void run('png', () => downloadSheetPng(doc, { pageSize, style }), "Couldn't make the picture.")}>{label('png', 'Download PNG')}</Button>
+        <Part title="Picture" about="The script sheet as PNG pages, for chats and posts.">
+          <Button disabled={!!busy} onClick={() => void run('png', () => downloadSheetPng(doc, { pageSize, style: sheetStyle }), "Couldn't make the picture.")}>{label('png', 'Download PNG')}</Button>
         </Part>
         <Part title="Share link" about={<>Opens a copy in Sandscript. Nothing is uploaded.{link.warnings.map((w) => <span key={w} className="export-warning">{w}</span>)}</>}>
           <Button disabled={!!busy} onClick={() => void run('link', async () => {

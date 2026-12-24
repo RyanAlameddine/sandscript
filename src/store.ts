@@ -6,7 +6,7 @@ import { loadData, openFile, saveData, saveFile, type DataKey, type OpenedFile }
 import { RESERVED_IDS, fromScriptJson, readProject } from './lib/scriptJson'
 
 export type View = 'build' | 'characters' | 'night' | 'sheet'
-export interface Settings { theme: 'dark' | 'light'; author: string; pageSize: PageSize; paperStyle: 'desert' | 'parchment' | 'plain' }
+export interface Settings { theme: 'dark' | 'light'; author: string; pageSize: PageSize; /** Look of the player sheet. */ sheetStyle: 'standard' | 'desert' | 'parchment' | 'plain'; /** Look of the night sheet and almanac. */ paperStyle: 'desert' | 'parchment' | 'plain' }
 export interface Toast { id: number; tone: 'info' | 'success' | 'error'; message: string; action?: { label: string; run: () => void } }
 /** `original` is null for a new character. */
 export interface StudioSession { original: CustomCharacter | null; draft: CustomCharacter; addToScript: boolean }
@@ -85,7 +85,7 @@ const baseName = (name: string): string => name.replace(/\.[^.]+$/, '')
 
 export const useStore = create<Store>()((set, get) => ({
   doc: initial, savedDoc: initial, handle: null, past: [], future: [], library: {},
-  settings: { theme: 'dark', author: '', pageSize: 'A4', paperStyle: 'desert' },
+  settings: { theme: 'dark', author: '', pageSize: 'A4', sheetStyle: 'standard', paperStyle: 'desert' },
   view: 'build', selectedId: null, studio: null, exportOpen: false, toasts: [], ready: false, storageFailed: false,
 
   mutate(change, coalesce) {

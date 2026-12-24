@@ -41,12 +41,39 @@ await check('no document overflows its pages, in the browser or in the PDF', asy
     assert.equal((pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length, pages.length, `${label}: PDF pages`)
   }
 })
+await check('the official format: nothing is cut off or runs into its neighbour', async () => {
+  for (const [doc, count] of [[SMALL, 2], [FULL, 2], [EXTRAS, 2], [HUGE, 3], [AFTERDAWN, 2]]) for (const pageSize of ['A4', 'Letter']) {
+    const label = `${doc.characterIds.length} characters, ${pageSize}`
+    const pages = await open(doc, 'sheet', { pageSize, style: 'standard' })
+    assert.equal(pages.length, count, label)
+    for (const p of pages) assert.ok(p.overflow <= 0 && p.wide <= 0, `${label}: overflow ${JSON.stringify(p)}`)
+    const wrong = await paper.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect()
+      const out = []
+      for (const row of document.querySelectorAll('.s-row')) {
+        const [r, name, text] = [box(row), box(row.querySelector('h3')), box(row.querySelector('p'))]
+        if (text.height > r.height + 1 || name.height > r.height + 1) out.push(`tall: ${row.dataset.character}`)
+        if (row.querySelector('h3').scrollWidth > name.width + 1 || name.right > text.left) out.push(`wide: ${row.dataset.character}`)
+        const icons = row.querySelector('.s-partners')
+        const next = row.parentElement.nextElementSibling?.querySelector('h3')
+        if (icons && next && box(icons).bottom > box(next).top + 2) out.push(`icons: ${row.dataset.character}`)
+      }
+      for (const body of document.querySelectorAll('.s-body')) if (Math.max(0, ...[...body.children].map((c) => box(c).bottom)) > box(body).bottom + 1) out.push('body')
+      for (const li of document.querySelectorAll('.s-night li')) if (box(li.lastElementChild).height > box(li).height + 1 || li.lastElementChild.scrollWidth > box(li.lastElementChild).width + 1) out.push(`night: ${li.dataset.step}`)
+      if (box(document.querySelector('.s-notes')).bottom > box(document.querySelector('.s-recommended')).top) out.push('notes')
+      return out
+    })
+    assert.deepEqual(wrong, [], label)
+    const pdf = (await paper.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1')
+    assert.equal((pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length, count, `${label}: PDF pages`)
+  }
+})
 await paper.close()
 
 await check('the preview follows the script and keeps its place', async () => {
   await load(HUGE, 'sheet')
   const pages = () => page.frameLocator('.sheet iframe').locator('.page').count()
-  await page.waitForFunction(() => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.page').length === 2)
+  await page.waitForFunction(() => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.page').length === 3)
   await page.$eval('.sheet__stage', (e) => { e.scrollTop = 500 })
   await store((s) => s.getState().setMeta({ name: 'Renamed at dusk' }))
   await page.waitForFunction(() => document.querySelector('.sheet iframe').contentDocument.querySelector('h1')?.textContent === 'Renamed at dusk')
@@ -59,6 +86,7 @@ await check('the preview follows the script and keeps its place', async () => {
 })
 
 await check('pages save as pictures', async () => {
+  await store((s) => s.getState().setSettings({ sheetStyle: 'desert' }))
   await load(FULL, 'sheet')
   await page.getByRole('button', { name: /^Player sheet/ }).click()
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as picture' }).click()])
@@ -76,6 +104,9 @@ await check('pages save as pictures', async () => {
     return seen.size
   }, png.toString('base64'))
   assert.ok(colours > 60, `only ${colours} colours`)
+  await store((s) => s.getState().setSettings({ sheetStyle: 'standard' }))
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as pictures' }).click()])
+  assert.match(zip.suggestedFilename(), /pages\.zip$/)
 })
 
 await check('a picture that cannot be shared falls back to the team icon', async () => {

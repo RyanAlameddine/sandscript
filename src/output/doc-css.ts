@@ -3,11 +3,13 @@ import { asset } from '../lib/platform'
 import type { PageSize } from '@shared/types'
 import { PAPER } from './doc-flow'
 
-export type PaperStyle = 'desert' | 'parchment' | 'plain'
+/** standard: the official script tool's own layout, for the player sheet only. */
+export type PaperStyle = 'standard' | 'desert' | 'parchment' | 'plain'
 
 /** Kept in its own <style>, so the preview can swap everything else without reloading fonts. */
 export const fontCss = (): string => [
-  ['Jost', 'jost-latin-wght-normal', '100 900'], ['Instrument Sans', 'instrument-sans-latin-wght-normal', '400 700'], ['Forum', 'forum-latin-400-normal', '400']
+  ['Jost', 'jost-latin-wght-normal', '100 900'], ['Instrument Sans', 'instrument-sans-latin-wght-normal', '400 700'], ['Forum', 'forum-latin-400-normal', '400'],
+  ['Archivo', 'archivo-latin-standard-normal', '100 900;font-stretch:62% 125%'], ['Metamorphous', 'metamorphous-latin-400-normal', '400'], ['IM Fell English SC', 'im-fell-english-sc-latin-400-normal', '400']
 ].map(([name, file, weight]) => `@font-face{font-family:'${name}';src:url('${asset(`fonts/${file}.woff2`)}') format('woff2');font-weight:${weight}}`).join('\n')
 
 export const documentCss = (size: PageSize): string => `
@@ -104,4 +106,58 @@ img, svg { display: block; }
 .chips .reminder { border: .5pt solid #bda67c; }
 .reminder .art { position: absolute; left: 25%; top: 7%; }
 .reminder p { position: absolute; left: 9%; right: 9%; top: 57%; height: 33%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Jost', sans-serif; font-weight: 500; line-height: 1.08; overflow-wrap: anywhere; text-wrap: balance; }
+
+.page[data-paper='standard'] { --maroon: #5c1f22; --line: #cbbcb6; color: #1f1c1b; font: 300 8.5pt/1.22 'Archivo', 'Arial Narrow', Arial, sans-serif; font-stretch: 88%; font-kerning: none; }
+[data-paper='standard'] h1, [data-paper='standard'] h2, .s-recommended h3 { font-family: 'Metamorphous', Georgia, serif; font-stretch: 100%; font-weight: 400; color: var(--maroon); text-transform: uppercase; white-space: nowrap; }
+.s-mast { position: absolute; left: 16pt; right: 16pt; top: 8pt; height: 27pt; display: flex; align-items: center; gap: 7pt; color: var(--maroon); }
+.s-mast h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.s-by { flex: none; max-width: 120pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-special { flex: none; margin: -9pt 0 0 auto; display: flex; gap: 8pt; font-size: 8pt; }
+.s-special > span { display: flex; align-items: center; gap: 2pt; white-space: nowrap; }
+.s-mast > p { position: absolute; left: 0; bottom: -.5pt; font-size: 5.5pt; line-height: 6pt; font-weight: 700; color: #1f1c1b; white-space: nowrap; }
+.s-body { position: absolute; left: 0; right: 0; display: flow-root; }
+.s-head { position: relative; margin: 0 16pt; }
+.s-head::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: .6pt solid var(--line); }
+.s-head h2 { position: absolute; right: 21pt; top: -7.3pt; width: 74pt; height: 14.6pt; border: 1.8pt double var(--line); border-radius: 7.3pt; background: #fff; text-align: center; font-size: 6.6pt; line-height: 11pt; }
+.s-row { position: relative; display: flex; align-items: center; padding: 0 16pt 0 118pt; font-size: var(--b); }
+.s-row > .art { position: absolute; left: 31.5pt; top: 50%; transform: translate(-50%, -50%); }
+.s-name { position: absolute; left: 53pt; width: 62pt; top: 50%; transform: translateY(-50%); }
+.s-name h3 { font-weight: 700; overflow-wrap: anywhere; }
+.s-partners { position: absolute; left: 0; top: 100%; width: 66pt; display: flex; flex-wrap: wrap; margin-top: -1pt; }
+.s-row > p { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.s-foot { position: absolute; left: 16pt; right: 21pt; bottom: 6pt; display: flex; justify-content: space-between; font-size: 7.6pt; line-height: 10pt; color: #8b8583; }
+.s-foot b { font-weight: 300; color: var(--maroon); }
+.s-foot--back { justify-content: center; bottom: 18pt; left: 190pt; right: 190pt; font-size: 6.6pt; white-space: nowrap; }
+
+.s-night { position: absolute; left: 0; top: 0; width: 181pt; height: 100%; }
+.s-night[data-night='otherNight'] { left: auto; right: 0; transform: rotate(180deg); }
+.s-night ol { position: absolute; left: 0; margin: 0; padding: 0; list-style: none; }
+.s-night li { position: relative; width: 126pt; padding-left: 53pt; display: flex; align-items: center; font-weight: 700; line-height: 1.08; }
+.s-night li > span:last-child { overflow-wrap: anywhere; }
+.s-night li > .art { position: absolute; left: 29pt; top: 50%; transform: translate(-50%, -50%); }
+.s-ribbon { position: absolute; left: 128pt; top: 33.5pt; width: 53pt; }
+[data-paper='standard'] .s-night h2 { position: absolute; left: 128pt; top: 56pt; width: 53pt; text-align: center; font: 400 33pt/31pt 'IM Fell English SC', Georgia, serif; }
+.s-night h2 span { display: block; height: 31pt; }
+.s-leaf { display: block; width: 20pt; height: 15pt; }
+.s-leaf--large { width: 32pt; height: 24pt; margin: 20pt auto 0; color: #8a6e60; }
+.s-middle, .s-recommended { position: absolute; left: 50%; width: 213pt; margin-left: -107pt; color: var(--maroon); text-align: center; }
+.s-middle { top: 42pt; }
+.s-middle h1, .s-recommended h1 { height: 24pt; line-height: 24pt; overflow: hidden; text-overflow: ellipsis; }
+.s-rule { height: 15pt; margin-top: 3pt; display: flex; align-items: center; gap: 4pt; }
+.s-rule::before, .s-rule::after { content: ''; flex: 1; border-top: 1.1pt solid var(--maroon); }
+.s-middle h2 { font-size: 11pt; line-height: 14pt; margin-top: 7pt; }
+.s-notes { position: absolute; top: 74pt; left: 0; right: 0; text-align: left; }
+.s-note { display: flex; align-items: center; color: var(--maroon); text-align: left; line-height: 1.38; }
+.s-note .art + .art { margin: 0 6pt 0 4pt; }
+.s-note p { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.s-none, .s-recommended p { color: #a39d9a; font-size: 8pt; }
+.s-none { text-align: center; }
+.s-recommended { bottom: 33pt; height: 266pt; }
+.s-recommended h1 { font-size: 15pt; }
+.s-recommended > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; text-align: left; margin-top: 12pt; }
+.s-recommended h3 { font-size: 10.5pt; line-height: 14pt; margin-bottom: 6pt; }
+.s-pick { display: flex; align-items: center; gap: 7pt; }
+.s-pick span:last-child { min-width: 0; overflow-wrap: anywhere; line-height: 1.1; }
+.s-more { position: absolute; left: 16pt; top: 18pt; font-size: 13pt; }
+.s-more-notes { position: absolute; left: 16pt; right: 16pt; top: 60pt; }
 `
