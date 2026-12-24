@@ -8,7 +8,7 @@ import { documentCss, fontCss, type PaperStyle } from './doc-css'
 import { ART_SCALE } from './doc-parts'
 import { TokenPages } from './doc-tokens'
 
-/** What the official Script Tool doesn't print. The script itself always comes from the tool (script-tool.ts). */
+/** What the official Script Tool doesn't print. The player sheet and night sheet are the tool's own (official.ts). */
 export type DocumentKind = 'almanac' | 'tokens'
 export interface DocumentOptions { pageSize: PageSize; /** Paper look of the almanac. */ style?: PaperStyle }
 

@@ -124,12 +124,14 @@ try {
     await shot('manual-link')
     await page.evaluate(() => { navigator.clipboard.writeText = window.realWrite })
   })
-  await check('the PDF comes from the official Script Tool', async () => {
-    await button('Get the PDF').click()
-    await dialog.getByRole('link', { name: 'Open the Script Tool' }).waitFor()
-    await shots('pdf')
-    await button('Close').click()
-    await button('Get the PDF').waitFor()
+  await check('official PDFs and the sheet picture', async () => {
+    const sheet = await downloadFrom('Script sheet')
+    assert.equal(sheet.name, 'Spice harvest.pdf')
+    const night = await downloadFrom('Night order')
+    assert.equal(night.name, 'Spice harvest night order.pdf')
+    for (const file of [sheet, night]) assert.equal(Buffer.from(file.bytes).subarray(0, 5).toString(), '%PDF-')
+    const files = unzipSync((await downloadFrom('Download PNG')).bytes)
+    assert.deepEqual(Object.keys(files), ['Spice harvest 1.png', 'Spice harvest 2.png'])
   })
   await check('print buttons run without an error', async () => {
     for (const name of ['Almanac', 'Tokens']) {
@@ -157,7 +159,6 @@ try {
     assert.ok(await button('Download JSON').isDisabled())
     assert.ok(await button('Copy JSON').isDisabled())
     assert.equal(await dialog.getByRole('radio').count(), 0)
-    assert.ok(await button('Get the PDF').isDisabled())
     assert.ok(await button('Tokens').isEnabled())
     await button('Edit Sand Rider').click()
     assert.equal(await store((s) => s.getState().studio.original.id), 'sandrider')

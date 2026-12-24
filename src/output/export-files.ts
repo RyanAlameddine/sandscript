@@ -1,8 +1,10 @@
 /** What the export dialog writes, without any UI. */
-import type { CustomCharacter, ScriptDoc } from '@shared/types'
+import type { CustomCharacter, PageSize, ScriptDoc } from '@shared/types'
 import { artUrl, rasterize } from '../lib/art'
-import { downloadZip, safeName } from '../lib/platform'
+import { download, downloadZip, safeName } from '../lib/platform'
 import { iconFileName, toScriptJson } from '../lib/scriptJson'
+import { documentToPngs } from './documents'
+import { officialPages, type OfficialKind } from './official'
 
 /** What to do with pictures that exist only in this browser. */
 export type IconChoice = 'none' | 'host' | 'embed'
@@ -33,3 +35,25 @@ export const downloadIconPack = async (doc: ScriptDoc): Promise<void> => {
     [`${safeName(fileBase(doc))}.json`]: await scriptJsonText(doc, 'host')
   })
 }
+
+export const downloadOfficialPdf = async (doc: ScriptDoc, kind: OfficialKind, size: PageSize, name: string): Promise<void> => {
+  const { pdf } = await officialPages(doc, kind, size)
+  download(`${name}.pdf`, new Blob([pdf as BlobPart], { type: 'application/pdf' }))
+}
+
+/** Saves pictures of pages: one PNG, or a zip of several. Answers how many there were. */
+export const downloadPictures = async (html: string, size: PageSize, name: string): Promise<number> => {
+  const pages = await documentToPngs(html, size)
+  if (pages.length === 1) download(`${name}.png`, pages[0])
+  else {
+    const files = await Promise.all(pages.map((page, i) => new Promise<[string, string]>((done, fail) => {
+      const reader = new FileReader()
+      reader.onload = () => done([`${safeName(name)} ${i + 1}.png`, reader.result as string])
+      reader.onerror = () => fail(reader.error)
+      reader.readAsDataURL(page)
+    })))
+    downloadZip(`${name} pictures.zip`, Object.fromEntries(files))
+  }
+  return pages.length
+}
+export const downloadSheetPng = async (doc: ScriptDoc, size: PageSize): Promise<void> => { await downloadPictures((await officialPages(doc, 'sheet', size)).html, size, fileBase(doc)) }

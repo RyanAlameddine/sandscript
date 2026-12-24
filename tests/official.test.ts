@@ -1,0 +1,29 @@
+import type { ScriptDoc } from '@shared/types'
+import { existsSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { OFFICIAL } from '@/lib/data'
+import { emptyDoc } from '@/lib/doc'
+import { officialIcons, toolOptions } from '@/output/official'
+// @ts-expect-error plain JavaScript, shared with the browser test
+import * as fixtures from './e2e/fixtures-sheet.mjs'
+
+const { FULL } = fixtures as unknown as Record<string, ScriptDoc>
+const pages = (kind: 'sheet' | 'night'): unknown => (toolOptions(kind, 'A4') as { page: { export: unknown } }).page.export
+
+describe('official PDF', () => {
+  it('splits the official pages between the player sheet and the night sheet', () => {
+    expect(pages('sheet')).toEqual({ playerSheet: true, stSheet: true, nightSheet: false })
+    expect(pages('night')).toEqual({ playerSheet: false, stSheet: false, nightSheet: true })
+    expect(toolOptions('sheet', 'Letter')).toMatchObject({ page: { size: 'us-letter' } })
+  })
+  it('knows where every official icon is, on the site and for the layouts', () => {
+    const icons = officialIcons({ ...emptyDoc(), characterIds: OFFICIAL.map((c) => c.id) })
+    expect(icons).toHaveLength(OFFICIAL.length)
+    for (const [path] of icons) expect(existsSync(`vendor/botc-release/resources/characters${path.replace('/icons', '')}`), path).toBe(true)
+  })
+  it('brings the characters the layouts add by themselves, and no homebrew', () => {
+    const files = officialIcons(FULL).map(([, file]) => file)
+    expect(files).toEqual(expect.arrayContaining(['icons/djinn.webp', 'icons/bootlegger.webp', 'icons/imp_e.webp']))
+    expect(files.join()).not.toContain('sandrider')
+  })
+})

@@ -9,6 +9,8 @@ const load = (doc, view) => store((s, [d, v]) => { s.getState().loadDoc(d, null)
 const order = (night) => page.$$eval(`.night__col[aria-label="${night}"] [data-step]`, (els) => els.map((e) => e.dataset.step))
 const check = async (name, work) => { const t = Date.now(); await work(); console.log(`ok  ${name} (${Date.now() - t} ms)`) }
 
+const shotIfAsked = async (name) => { if (process.argv.includes('--shots')) { await page.waitForTimeout(300); await shot(name) } }
+
 const paper = await context.newPage()
 await paper.goto(page.url())
 const open = async (doc, kind, options) => {
@@ -43,12 +45,36 @@ await check('no document overflows its pages, in the browser or in the PDF', asy
 await paper.close()
 
 const pick = (name) => page.locator('.sheet__kinds').getByRole('button', { name }).click()
-await check('the sheet page offers one PDF of the script, the official one', async () => {
-  await load(FULL, 'sheet')
-  await page.getByRole('heading', { name: 'PDF', exact: true }).waitFor()
-  assert.deepEqual(await page.$$eval('.sheet__kinds strong', (e) => e.map((x) => x.textContent)), ['PDF', 'Almanac', 'Tokens'])
-  assert.match(await page.getByRole('link', { name: 'Open the Script Tool' }).getAttribute('href'), /^https:\/\/script\.bloodontheclocktower\.com\/\?script=/)
-  assert.equal(await page.getByRole('button', { name: /Print/ }).count(), 0)
+const pagesShown = (n) => page.waitForFunction((k) => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.typst-page').length === k, n, { timeout: 30_000 })
+const savePdf = async () => {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save PDF' }).click()])
+  const pdf = readFileSync(await file.path()).toString('latin1')
+  assert.match(pdf, /^%PDF-/)
+  return { name: file.suggestedFilename(), pages: (pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length, size: /\/MediaBox\s*\[([^\]]+)\]/.exec(pdf)?.[1].trim().split(/\s+/).slice(2).map((n) => Math.round(Number(n))) }
+}
+await check('the player and night sheets are the official ones, made here', async () => {
+  const outside = []
+  const listen = (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).host !== new URL(page.url()).host) outside.push(r.url()) }
+  context.on('request', listen)
+  await load(EXTRAS, 'sheet')
+  await pagesShown(2)
+  await shotIfAsked('official')
+  assert.deepEqual(await savePdf(), { name: 'The Spice Must Flow.pdf', pages: 2, size: [595, 842] })
+  await page.getByRole('button', { name: 'Letter', exact: true }).click()
+  await pick(/^Night sheet/)
+  await pagesShown(2)
+  assert.deepEqual(await savePdf(), { name: 'The Spice Must Flow night sheet.pdf', pages: 2, size: [612, 792] })
+  await page.getByRole('button', { name: 'A4', exact: true }).click()
+  await pick(/^Player sheet/)
+  context.off('request', listen)
+  assert.deepEqual(outside.filter((u) => !u.includes('botcscriptcheck')), [])
+})
+
+await check('text and pictures the layouts would choke on still make a PDF', async () => {
+  const c = { ...FULL.customs.sandrider, ability: 'Pay $5 @ dusk_ `now` <soon> \\ #1 [+1 Outsider]', firstNightReminder: 'Show #3 & $2 @once.', firstNight: 5, art: { kind: 'image', dataUrl: 'data:image/png;base64,bm90IGEgcGljdHVyZQ==' } }
+  await load({ ...FULL, customs: { ...FULL.customs, sandrider: c } }, 'sheet')
+  await pagesShown(2)
+  assert.equal((await savePdf()).pages, 2)
 })
 
 await check('the preview follows the script and keeps its place', async () => {

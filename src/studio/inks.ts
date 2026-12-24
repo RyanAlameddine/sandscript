@@ -1,4 +1,4 @@
-/** Colours for drawn icons. No imports beyond types: the build reads this too, to publish an icon file per colour. */
+/** Colours for drawn icons. */
 import type { Team } from '../shared/types'
 
 /** Print colours of the official icons. */
@@ -9,6 +9,3 @@ export const INKS: { name: string; color: string }[] = [
   { name: 'Black', color: '#2b2118' }, { name: 'Blue', color: '#1f65a8' }, { name: 'Teal', color: '#1b7078' }, { name: 'Green', color: '#4c7a35' },
   { name: 'Gold', color: '#9a6d0e' }, { name: 'Rust', color: '#b0500f' }, { name: 'Red', color: '#8f1d1a' }, { name: 'Violet', color: '#6d3f8f' }
 ]
-
-/** Every colour whose icons are published at glyphs/<glyph>-<hex>.svg. */
-export const PUBLISHED_INKS: string[] = [...new Set([...Object.values(TEAM_INK), ...INKS.map((i) => i.color)])]

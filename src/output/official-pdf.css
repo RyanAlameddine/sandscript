@@ -1,7 +1,0 @@
-.official { display: grid; gap: var(--s3); }
-.official > .btn { justify-self: start; text-decoration: none; }
-.official h3 { font-size: var(--text-lg); margin-top: var(--s3); }
-.official ol { display: grid; gap: var(--s2); margin: 0; padding-left: 1.3em; }
-.official b { font-weight: 600; }
-.official__note { color: var(--text-2); font-size: var(--text-sm); }
-@media (max-width: 640px) { .official > .btn { min-height: 42px; } }

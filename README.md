@@ -4,7 +4,7 @@ A visual script builder for Blood on the Clocktower: **https://ryanalameddine.gi
 
 Mix official characters with your own, set the night order, then print it or export it for the official app.
 
-Everything runs in the browser, and scripts are kept on your device. The one exception is the **PDF**: Sandscript opens your script in the [official Script Tool](https://script.bloodontheclocktower.com/), which makes the PDF, so that site receives the script (`src/output/script-tool.ts`).
+Everything runs in the browser, and scripts are kept on your device. The player sheet and night sheet are the official ones: Sandscript runs the [official Script Tool](https://script.bloodontheclocktower.com/)'s own page layouts itself (`src/output/official.ts`). Each build copies those layouts and their fonts from the tool; they aren't in this repository.
 
 ## Run it
 
