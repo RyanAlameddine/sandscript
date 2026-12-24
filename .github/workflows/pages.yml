@@ -20,9 +20,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # Submodules are left out: the script checker has no licence, so a published site must not include it
-      # until its authors agree. The app hides the check when it is absent. To include it: `with: { submodules: true }`.
       - uses: actions/checkout@v4
+      # Only the official data. The script checker has no licence, so a published site must not include it until its
+      # authors agree; the app hides the check when it is absent. To include it, drop the path from this command.
+      - run: git submodule update --init --depth 1 vendor/botc-release
       - uses: actions/setup-node@v4
         with:
           node-version: 24

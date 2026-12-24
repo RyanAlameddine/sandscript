@@ -1,3 +1,6 @@
 [submodule "vendor/botcscriptcheck"]
 	path = vendor/botcscriptcheck
 	url = https://github.com/botcscriptcheck/botcscriptcheck.github.io
+[submodule "vendor/botc-release"]
+	path = vendor/botc-release
+	url = https://github.com/ThePandemoniumInstitute/botc-release

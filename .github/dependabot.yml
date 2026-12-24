@@ -1,0 +1,9 @@
+# Opens a pull request when The Pandemonium Institute releases new character data or art.
+version: 2
+updates:
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: vendor/botc-release

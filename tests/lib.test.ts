@@ -1,4 +1,4 @@
-import schema from '@data/script-schema.json'
+import schema from '@official/script-schema.json'
 import type { ScriptDoc } from '@shared/types'
 import Ajv from 'ajv/dist/2020'
 import addFormats from 'ajv-formats'

@@ -21,11 +21,15 @@ npm run dev
 
 ## Script check
 
-The Build screen runs the [BOTC Script Checker](https://github.com/botcscriptcheck/botcscriptcheck.github.io) as you edit, straight from the `vendor/botcscriptcheck` submodule (`src/lib/scriptCheck.ts`). To take a newer version: `git submodule update --remote`. It has no licence, so get its authors' agreement before publishing a site that includes it.
+The Build screen runs the [BOTC Script Checker](https://github.com/botcscriptcheck/botcscriptcheck.github.io) as you edit, straight from the `vendor/botcscriptcheck` submodule (`src/lib/scriptCheck.ts`). To take a newer version: `git submodule update --remote vendor/botcscriptcheck`. It has no licence, so get its authors' agreement before publishing a site that includes it.
 
-## Updating official characters
+## Official characters
 
-Replace `src/data/{roles,nightsheet,jinxes,script-schema}.json` and `public/icons/` with the current files from [botc-release](https://github.com/ThePandemoniumInstitute/botc-release/tree/main/resources).
+Character data, night order, jinxes, icons and the script schema come from the [botc-release](https://github.com/ThePandemoniumInstitute/botc-release) submodule in `vendor/botc-release`; nothing is copied into this repository. Dependabot opens a pull request each week if there is a new version. To update by hand:
+
+```
+git submodule update --remote vendor/botc-release
+```
 
 Blood on the Clocktower, its characters and artwork belong to The Pandemonium Institute.
 

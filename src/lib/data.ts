@@ -1,7 +1,7 @@
 /** Bundled official characters, night sheet and jinxes. */
-import jinxData from '@data/jinxes.json'
-import nightData from '@data/nightsheet.json'
-import roleData from '@data/roles.json'
+import jinxData from '@official/resources/data/jinxes.json'
+import nightData from '@official/resources/data/nightsheet.json'
+import roleData from '@official/resources/data/roles.json'
 import type { Character, OfficialCharacter, Team } from '@shared/types'
 
 export const OFFICIAL: OfficialCharacter[] = (roleData as Omit<OfficialCharacter, 'source'>[]).map((role) => ({
