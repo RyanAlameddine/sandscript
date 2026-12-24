@@ -36,6 +36,33 @@ export const officialIcons = (doc: ScriptDoc): OfficialJob['icons'] => [...new S
   return [[`/icons/${c.edition}/${file}`, `icons/${file}`]]
 })
 
+/** How much of its square a homebrew picture may fill. The layouts enlarge every icon, counting on the wide empty border official ones have. */
+const FILL = 0.62
+/** Any picture as a square PNG, with a border added if it lacks one. */
+export const fitIcon = async (source: string): Promise<string> => {
+  const picture = new Image()
+  picture.src = await rasterize(source, 1024)
+  await picture.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1024
+  const g = canvas.getContext('2d', { willReadFrequently: true })!
+  g.drawImage(picture, 0, 0)
+  const { data } = g.getImageData(0, 0, 1024, 1024)
+  let [left, top, right, bottom] = [1024, 1024, 0, 0]
+  for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) if (data[(y * 1024 + x) * 4 + 3] > 40) {
+    left = Math.min(left, x); right = Math.max(right, x + 1); top = Math.min(top, y); bottom = Math.max(bottom, y + 1)
+  }
+  const extent = Math.max(right - left, bottom - top) / 1024
+  const scale = extent > FILL ? FILL / extent : 1
+  // Shrunk pictures are centred by what is drawn, not by their file's edges.
+  const [cx, cy] = scale < 1 ? [(left + right) / 2, (top + bottom) / 2] : [512, 512]
+  canvas.width = canvas.height = 640
+  g.imageSmoothingQuality = 'high'
+  g.setTransform(scale * 0.625, 0, 0, scale * 0.625, 320 - cx * scale * 0.625, 320 - cy * scale * 0.625)
+  g.drawImage(picture, 0, 0)
+  return canvas.toDataURL('image/png')
+}
+
 const toBytes = async (dataUrl: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(dataUrl)).arrayBuffer())
 const drawn = new Map<string, Promise<Uint8Array | null>>()
 /** A homebrew character's own icon, or null to use its team's. */
@@ -47,7 +74,7 @@ const picture = async ({ art, team }: CustomCharacter): Promise<Uint8Array | nul
   const source = art.kind === 'image' ? art.dataUrl : art.kind === 'url' ? art.urls[0] : undefined
   if (!source) return null
   if (!drawn.has(source)) {
-    const loading = rasterize(source, 512).then(toBytes).catch(() => { drawn.delete(source); return null })
+    const loading = fitIcon(source).then(toBytes).catch(() => { drawn.delete(source); return null })
     drawn.set(source, loading)
   }
   return drawn.get(source)!

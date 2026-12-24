@@ -77,6 +77,22 @@ await check('text and pictures the layouts would choke on still make a PDF', asy
   assert.equal((await savePdf()).pages, 2)
 })
 
+await check('uploaded pictures get the border official icons have', async () => {
+  const fills = await page.evaluate(async () => {
+    const { fitIcon } = await import('/src/output/official.ts')
+    const svg = (body) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${body}</svg>`)}`
+    return Promise.all(['<rect width="100" height="100"/>', '<rect x="60" width="40" height="80"/>', '<rect x="30" y="30" width="40" height="40"/>'].map(async (body) => {
+      const img = new Image(); img.src = await fitIcon(svg(body)); await img.decode()
+      const c = new OffscreenCanvas(100, 100), g = c.getContext('2d'); g.drawImage(img, 0, 0, 100, 100)
+      const { data } = g.getImageData(0, 0, 100, 100); const xs = [], ys = []
+      for (let i = 0; i < 10000; i++) if (data[i * 4 + 3] > 127) { xs.push(i % 100); ys.push(Math.floor(i / 100)) }
+      return [Math.min(...xs), Math.max(...xs) + 1, Math.min(...ys), Math.max(...ys) + 1]
+    }))
+  })
+  const near = (got, want) => got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= 1, `${got} instead of ${want}`))
+  near(fills[0], [19, 81, 19, 81]); near(fills[1], [35, 66, 19, 81]); near(fills[2], [30, 70, 30, 70])
+})
+
 await check('the preview follows the script and keeps its place', async () => {
   await load(HUGE, 'sheet')
   await pick(/^Almanac/)
