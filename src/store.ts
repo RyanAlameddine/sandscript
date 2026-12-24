@@ -299,9 +299,11 @@ export const hasUnsavedWork = (s: Store): boolean => isDirty(s) && s.doc.charact
 export const startPersistence = (): (() => void) => {
   const pending = new Map<DataKey, () => unknown>()
   let timer: ReturnType<typeof setTimeout> | undefined
-  const failed = new Set<DataKey>()
+  /** What the browser refused to store. Every later save tries these again. */
+  const failed = new Map<DataKey, () => unknown>()
   const flush = (): void => {
     clearTimeout(timer)
+    if (pending.size) for (const [key, value] of failed) if (!pending.has(key)) pending.set(key, value)
     for (const [key, value] of pending) {
       saveData(key, value()).then(() => failed.delete(key), (e: unknown) => {
         const full = e instanceof DOMException && e.name === 'QuotaExceededError'
@@ -311,7 +313,7 @@ export const startPersistence = (): (() => void) => {
           message: full ? "This browser's storage is full, so your work isn't being kept. Save it to a file." : "This browser is blocking storage, so your work isn't being kept. Save it to a file.",
           action: { label: 'Save to a file', run: () => void useStore.getState().saveProject() }
         })
-        failed.add(key)
+        failed.set(key, value)
       }).finally(() => { if (useStore.getState().storageFailed !== failed.size > 0) useStore.setState({ storageFailed: failed.size > 0 }) })
     }
     pending.clear()
