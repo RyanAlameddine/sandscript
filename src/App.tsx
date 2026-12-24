@@ -60,7 +60,7 @@ export const App = (): ReactNode => {
       else proceed()
     })
     const stop = startPersistence()
-    const warn = (e: BeforeUnloadEvent): void => { if (useStore.getState().studio) e.preventDefault() }
+    const warn = (e: BeforeUnloadEvent): void => { const now = useStore.getState(); if (now.studio || (now.storageFailed && hasUnsavedWork(now))) e.preventDefault() }
     const over = (e: DragEvent): void => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault() }
     const drop = (e: DragEvent): void => {
       const file = e.dataTransfer?.files[0]
@@ -109,7 +109,7 @@ export const App = (): ReactNode => {
         <div className="bar__left">
           <Mark />
           <input className="bar__name" aria-label="Script name" value={s.doc.meta.name} maxLength={50} spellCheck={false} placeholder="Name your script" onChange={(e) => s.setMeta({ name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-          <span className="bar__dirty">{!hasUnsavedWork(s) ? (s.handle ? 'Saved to file' : '') : 'Kept in this browser'}</span>
+          <span className="bar__dirty" data-failed={s.storageFailed && hasUnsavedWork(s)}>{!hasUnsavedWork(s) ? (s.handle ? 'Saved to file' : '') : s.storageFailed ? 'Not saved' : 'Kept in this browser'}</span>
         </div>
         <Segmented label="View" options={VIEWS} value={s.view} onChange={s.setView} />
         <div className="bar__right">

@@ -52,7 +52,7 @@ describe('share links', () => {
     const start = performance.now()
     expect(() => readShareLink(bomb)).toThrow('damaged')
     expect(performance.now() - start).toBeLessThan(500)
-  })
+  }, 60_000) // Building the 60 MB sample is slow on a busy machine; reading it is not.
   it('strip anything but web addresses, and prototype tricks', () => {
     const back = readShareLink(pack(`{"meta":{"name":"x","logo":"data:image/png;base64,AA","almanac":"javascript:alert(1)","extra":1},"characterIds":["imp","constructor","__proto__","a"],
       "customs":{"a":{"name":"<img onerror=1>","notes":"n","weird":1,"art":{"kind":"image","dataUrl":"data:image/png;base64,AA"}},"__proto__":{"name":"p","art":{"kind":"url","urls":["javascript:1"]}}}}`))!

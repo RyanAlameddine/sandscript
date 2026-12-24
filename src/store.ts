@@ -28,6 +28,8 @@ interface State {
   exportOpen: boolean
   toasts: Toast[]
   ready: boolean
+  /** The browser refused the last attempt to keep work between visits. */
+  storageFailed: boolean
 }
 
 interface Actions {
@@ -84,7 +86,7 @@ const baseName = (name: string): string => name.replace(/\.[^.]+$/, '')
 export const useStore = create<Store>()((set, get) => ({
   doc: initial, savedDoc: initial, handle: null, past: [], future: [], library: {},
   settings: { theme: 'dark', author: '', pageSize: 'A4', paperStyle: 'desert' },
-  view: 'build', selectedId: null, studio: null, exportOpen: false, toasts: [], ready: false,
+  view: 'build', selectedId: null, studio: null, exportOpen: false, toasts: [], ready: false, storageFailed: false,
 
   mutate(change, coalesce) {
     const { doc, past } = get()
@@ -297,13 +299,21 @@ export const hasUnsavedWork = (s: Store): boolean => isDirty(s) && s.doc.charact
 export const startPersistence = (): (() => void) => {
   const pending = new Map<DataKey, () => unknown>()
   let timer: ReturnType<typeof setTimeout> | undefined
-  let failed = false
+  const failed = new Set<DataKey>()
   const flush = (): void => {
     clearTimeout(timer)
-    for (const [key, value] of pending) void saveData(key, value()).catch(() => {
-      if (!failed) useStore.getState().toast({ tone: 'error', message: "This browser isn't letting Sandscript keep your work. Save to a file to be safe." })
-      failed = true
-    })
+    for (const [key, value] of pending) {
+      saveData(key, value()).then(() => failed.delete(key), (e: unknown) => {
+        const full = e instanceof DOMException && e.name === 'QuotaExceededError'
+        console.warn('Sandscript could not store', key, e)
+        if (!failed.size) useStore.getState().toast({
+          tone: 'error',
+          message: full ? "This browser's storage is full, so your work isn't being kept. Save it to a file." : "This browser is blocking storage, so your work isn't being kept. Save it to a file.",
+          action: { label: 'Save to a file', run: () => void useStore.getState().saveProject() }
+        })
+        failed.add(key)
+      }).finally(() => { if (useStore.getState().storageFailed !== failed.size > 0) useStore.setState({ storageFailed: failed.size > 0 }) })
+    }
     pending.clear()
   }
   const later = (key: DataKey, value: () => unknown): void => { pending.set(key, value); clearTimeout(timer); timer = setTimeout(flush, 300) }

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "Plans within Plans",
+    "author": "Ryan Alameddine",
+    "bootlegger": []
+  },
+  "characterIds": [
+    "reverendmother",
+    "moonchild",
+    "prophet"
+  ],
+  "customs": {
+    "reverendmother": {
+      "source": "custom",
+      "id": "reverendmother",
+      "name": "Reverend Mother",
+      "team": "outsider",
+      "ability": "You start knowing a player and their character. They may not be killed at night. You win iff they are alive at the end of the game.",
+      "flavor": "",
+      "firstNight": 0,
+      "otherNight": 0,
+      "firstNightReminder": "",
+      "otherNightReminder": "",
+      "reminders": [],
+      "remindersGlobal": [],
+      "setup": false,
+      "jinxes": [],
+      "art": {
+        "kind": "glyph",
+        "glyph": "hood",
+        "color": "#6d3f8f"
+      },
+      "notes": "",
+      "updatedAt": 1798101255326
+    },
+    "prophet": {
+      "source": "custom",
+      "id": "prophet",
+      "name": "Prophet",
+      "team": "outsider",
+      "ability": "When you learn that you died, publicly choose 1 alive player. Tonight, if it was a good player, they die.",
+      "flavor": "Scorpio looks sideways at the lovers, and you have a choice to make. With silver cross my palm, and your fate shall be revealed. With steel cross my throat, and by the stars you shall regret it.",
+      "firstNight": 0,
+      "otherNight": 70.5,
+      "firstNightReminder": "",
+      "otherNightReminder": "If the Moonchild is due to kill a good player, they die. :reminder:",
+      "reminders": [
+        "Dead"
+      ],
+      "remindersGlobal": [],
+      "setup": false,
+      "jinxes": [],
+      "art": {
+        "kind": "glyph",
+        "glyph": "scroll"
+      },
+      "notes": "",
+      "updatedAt": 1798101228043
+    }
+  }
+}

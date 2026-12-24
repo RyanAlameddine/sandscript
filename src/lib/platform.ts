@@ -93,30 +93,53 @@ export const copyText = async (text: string): Promise<void> => {
   await navigator.clipboard.writeText(text)
 }
 
-/** Small key-value store. IndexedDB, because embedded pictures outgrow localStorage. */
+/**
+ * Small key-value store. IndexedDB, because embedded pictures outgrow localStorage, which is the fallback.
+ * Browsers may close the database at any time (cleared site data, sleeping tabs), so a failed request is retried on a new connection.
+ */
 let opening: Promise<IDBDatabase> | undefined
 const database = (): Promise<IDBDatabase> =>
-  (opening ??= new Promise((done, fail) => {
+  (opening ??= new Promise<IDBDatabase>((done, fail) => {
     const request = indexedDB.open('sandscript', 1)
     request.onupgradeneeded = () => request.result.createObjectStore('kv')
-    request.onsuccess = () => done(request.result)
+    request.onsuccess = () => {
+      const db = request.result
+      db.onclose = () => { opening = undefined }
+      db.onversionchange = () => { opening = undefined; db.close() }
+      done(db)
+    }
     request.onerror = () => fail(request.error)
-  }))
+  }).catch((e) => { opening = undefined; throw e }))
+
+const request = async <T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
+  const attempt = async (): Promise<T> => {
+    const db = await database()
+    return new Promise((done, fail) => {
+      const tx = db.transaction('kv', mode)
+      const result = run(tx.objectStore('kv'))
+      tx.oncomplete = () => done(result.result)
+      tx.onabort = tx.onerror = () => fail(tx.error ?? result.error)
+    })
+  }
+  try { return await attempt() } catch { opening = undefined; return attempt() }
+}
+
 export type DataKey = 'library' | 'autosave' | 'settings'
+const fallbackKey = (key: DataKey): string => `sandscript-${key}`
+const fallback = (key: DataKey): string | null => { try { return localStorage.getItem(fallbackKey(key)) } catch { return null } }
+
 export const loadData = async <T>(key: DataKey): Promise<T | null> => {
-  const db = await database()
-  return new Promise((done, fail) => {
-    const request = db.transaction('kv').objectStore('kv').get(key)
-    request.onsuccess = () => done((request.result as T) ?? null)
-    request.onerror = () => fail(request.error)
-  })
+  // A fallback copy only exists when the database refused the latest save, so it is the newer one.
+  const copy = fallback(key)
+  if (copy) try { return JSON.parse(copy) as T } catch { /* unreadable: use the database */ }
+  return ((await request('readonly', (store) => store.get(key))) as T | undefined) ?? null
 }
 export const saveData = async (key: DataKey, value: unknown): Promise<void> => {
-  const db = await database()
-  return new Promise((done, fail) => {
-    const tx = db.transaction('kv', 'readwrite')
-    tx.objectStore('kv').put(value, key)
-    tx.oncomplete = () => done()
-    tx.onerror = () => fail(tx.error)
-  })
+  try {
+    await request('readwrite', (store) => store.put(value, key))
+    if (fallback(key) !== null) localStorage.removeItem(fallbackKey(key))
+  } catch (e) {
+    // Report the database's reason; localStorage's is nearly always just "full".
+    try { localStorage.setItem(fallbackKey(key), JSON.stringify(value)) } catch { throw e }
+  }
 }
