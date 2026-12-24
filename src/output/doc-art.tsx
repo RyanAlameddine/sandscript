@@ -1,18 +1,16 @@
 /** Drawn scenery for the desert paper: flat shapes in a few sand tones, so it prints cleanly on any printer. */
 import type { ReactNode } from 'react'
 
-export type Sky = 'day' | 'night'
 const DAY = { sky: '#f0d9b2', disc: '#d9803f', far: '#e6c391', light: '#f3dfbb', shade: '#cf9f67', near: '#faf4e6', nearShade: '#e3c79b', line: '#c0935c', floor: ['#f6e7cc', '#ead3ad', '#f3dfbb', '#dfbb8a', '#ecd1a6'] }
-const NIGHT = { sky: '#cdd3d2', disc: '#f7f1e2', far: '#b7bfbf', light: '#dedccf', shade: '#8f9a9d', near: '#faf4e6', nearShade: '#cbc8ba', line: '#9a9d97', floor: ['#ebe7da', '#d6d4c8', '#dedccf', '#b4b8b4', '#c6c9c3'] }
 
-/** The top of the page: sky, sun (or two moons) and dunes whose nearest slope is the paper itself. */
-export const Horizon = ({ sky = 'day', slim = false }: { sky?: Sky; slim?: boolean }): ReactNode => {
-  const c = sky === 'day' ? DAY : NIGHT
+/** The top of the page: sky, sun and dunes whose nearest slope is the paper itself. */
+export const Horizon = ({ slim = false }: { slim?: boolean }): ReactNode => {
+  const c = DAY
   return (
     <svg className={`horizon ${slim ? 'horizon--slim' : ''}`} viewBox={slim ? '0 60 1000 110' : '0 0 1000 170'} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       {/* Everything but the paper-coloured slope stops short of the lower edge, where it would show as a hairline. */}
       <rect x="-200" y="-400" width="1400" height="550" fill={c.sky} />
-      {slim ? null : sky === 'day' ? <circle cx="842" cy="70" r="37" fill={c.disc} /> : <><circle cx="846" cy="52" r="24" fill={c.disc} /><circle cx="908" cy="34" r="9" fill={c.disc} /></>}
+      {!slim && <circle cx="842" cy="70" r="37" fill={c.disc} />}
       <path d="M-200 118C-60 112 60 100 170 103 300 107 380 92 500 96 640 101 700 86 800 90 900 94 1010 104 1200 98V152H-200Z" fill={c.far} />
       <path d="M380 170C520 158 610 84 716 76 800 94 900 128 1200 136V166H392Z" fill={c.light} />
       <path d="M716 76C730 92 700 104 720 118 742 132 712 146 640 166H1200V136C900 128 800 94 716 76Z" fill={c.shade} />
@@ -28,8 +26,8 @@ export const Horizon = ({ sky = 'day', slim = false }: { sky?: Sky; slim?: boole
 }
 
 /** Fills what is left at the foot of a short page. */
-export const Foreground = ({ sky = 'day', height }: { sky?: Sky; height: number }): ReactNode => {
-  const c = sky === 'day' ? DAY : NIGHT
+export const Foreground = ({ height }: { height: number }): ReactNode => {
+  const c = DAY
   return (
     <svg className="foreground" style={{ height: `${height}pt` }} viewBox="0 0 1000 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
       <path d="M-200 150C60 140 210 40 372 26 520 60 700 150 1200 168V900H-200Z" fill={c.floor[0]} />

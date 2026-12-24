@@ -2,7 +2,7 @@
 import type { Character, PageSize, ScriptDoc } from '@shared/types'
 import type { CSSProperties, ReactNode } from 'react'
 import { artUrl } from '../lib/art'
-import { Foreground, Horizon, type Sky } from './doc-art'
+import { Foreground, Horizon } from './doc-art'
 import type { PaperStyle } from './doc-css'
 import { PAPER, type FlowPage } from './doc-flow'
 import { textWidth } from './doc-metrics'
@@ -41,42 +41,36 @@ export const nightText = (text: string): ReactNode[] =>
 export const PAD = 30
 export const FOOT = 36
 /** Multiples of 3 points are whole pixels, which keeps a hairline from showing where the sand meets the paper. */
-export const mastHeight = (index: number, style: PaperStyle, compact: boolean): number =>
-  index > 0 ? (style === 'parchment' ? 46 : style === 'desert' ? 57 : 39) : style === 'desert' ? (compact ? 93 : 111) : style === 'parchment' ? (compact ? 82 : 96) : compact ? 76 : 88
+export const mastHeight = (index: number, style: PaperStyle): number =>
+  index > 0 ? (style === 'parchment' ? 46 : style === 'desert' ? 57 : 39) : style === 'desert' ? 93 : style === 'parchment' ? 82 : 76
 /** Usable height of page `index`. */
-export const bodyRoom = (size: PageSize, style: PaperStyle, compact: boolean) => (index: number): number =>
-  PAPER[size].h - mastHeight(index, style, compact) - 4 - FOOT
+export const bodyRoom = (size: PageSize, style: PaperStyle) => (index: number): number =>
+  PAPER[size].h - mastHeight(index, style) - 4 - FOOT
 
 const titleSize = (title: string, width: number, max: number): number => Math.max(11, Math.min(max, (width / Math.max(1, textWidth(title, 'display', 1))) * 0.97))
 
-interface PageProps { doc: ScriptDoc; size: PageSize; paper: PaperStyle; index: number; count: number; compact?: boolean; heading?: string; sky?: Sky; note?: string; /** Unused height to fill with scenery. */ spare?: number; style?: Record<string, string>; children: ReactNode }
+interface PageProps { doc: ScriptDoc; size: PageSize; paper: PaperStyle; index: number; count: number; heading: string; /** Unused height to fill with scenery. */ spare?: number; style?: Record<string, string>; children: ReactNode }
 
-export const Page = ({ doc, size, paper, index, count, compact = false, heading, sky, note, spare = 0, style, children }: PageProps): ReactNode => {
-  const mast = mastHeight(index, paper, compact)
+export const Page = ({ doc, size, paper, index, count, heading, spare = 0, style, children }: PageProps): ReactNode => {
+  const mast = mastHeight(index, paper)
   const slim = index > 0
   const { meta } = doc
   const name = meta.name.trim() || 'Untitled script'
   const width = PAPER[size].w - PAD * 2
-  const logo = meta.logo && /^(https?:|data:image\/)/i.test(meta.logo) ? meta.logo : null
-  // As in the official app, "hide title" leaves room for the logo to speak for itself.
-  const title = heading ?? (slim || !meta.hideTitle ? name : '')
-  const by = meta.author.trim() ? `by ${meta.author.trim()}` : ''
-  const line = slim ? '' : heading ? name : by
   const scenery = paper === 'desert' && spare > 90
   return (
     <section className="page" data-paper={paper} style={vars({ '--pad': pt(PAD), '--mast': pt(mast), ...style })}>
-      {paper === 'desert' && <Horizon sky={sky} slim={slim} />}
+      {paper === 'desert' && <Horizon slim={slim} />}
       {paper === 'parchment' && <div className="frame" />}
-      {scenery && <Foreground sky={sky} height={Math.min(spare + FOOT - 18, 230)} />}
+      {scenery && <Foreground height={Math.min(spare + FOOT - 18, 230)} />}
       <header className={`mast ${slim ? 'mast--slim' : ''}`}>
-        {logo && !slim && !heading && <img className="mast__logo" src={logo} alt="" referrerPolicy="no-referrer" />}
         <div className="mast__text">
-          {title && <h1 style={{ fontSize: pt(titleSize(title, width * (paper === 'desert' ? 0.74 : 1) - (logo && !slim && !heading ? 202 : 0), slim ? 14 : compact ? 27 : 34)) }}>{title}</h1>}
-          {line && <p>{line}</p>}
+          <h1 style={{ fontSize: pt(titleSize(heading, width * (paper === 'desert' ? 0.74 : 1), slim ? 14 : 27)) }}>{heading}</h1>
+          {!slim && <p>{name}</p>}
         </div>
       </header>
-      <div className="body" style={{ height: pt(bodyRoom(size, paper, compact)(index)) }}>{children}</div>
-      <footer className="foot" data-on-sand={scenery}><span>{note}</span><span>{count > 1 ? `${index + 1} of ${count}` : ''}</span></footer>
+      <div className="body" style={{ height: pt(bodyRoom(size, paper)(index)) }}>{children}</div>
+      <footer className="foot" data-on-sand={scenery}><span /><span>{count > 1 ? `${index + 1} of ${count}` : ''}</span></footer>
     </section>
   )
 }

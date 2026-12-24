@@ -4,13 +4,13 @@ import { useMemo, type ReactNode } from 'react'
 import { download } from '../lib/platform'
 import { validate } from '../lib/validate'
 import { useStore } from '../store'
-import { Button, Dialog } from '../ui'
+import { Button } from '../ui'
 import { fileBase } from './export-files'
 import './official-pdf.css'
 import { SCRIPT_TOOL, hasPictures, scriptToolFile, scriptToolUrl } from './script-tool'
 
 /** Sends the script to the official Script Tool, and says what to press there. */
-export const OfficialPdf = ({ onClose }: { onClose: () => void }): ReactNode => {
+export const OfficialPdf = (): ReactNode => {
   const doc = useStore((s) => s.doc)
   const toast = useStore((s) => s.toast)
   const setExportOpen = useStore((s) => s.setExportOpen)
@@ -19,16 +19,16 @@ export const OfficialPdf = ({ onClose }: { onClose: () => void }): ReactNode => 
 
   if (errors.length) {
     return (
-      <Dialog title="Official PDF" width={460} onClose={onClose} footer={<Button variant="primary" onClick={() => { onClose(); setExportOpen(true) }}>Show what to fix</Button>}>
+      <div className="official">
         <p>The Script Tool can't read this script yet. {errors[0].message}</p>
-      </Dialog>
+        <Button variant="primary" onClick={() => setExportOpen(true)}>Show what to fix</Button>
+      </div>
     )
   }
   const save = async (): Promise<void> => {
     try { download(`${fileBase(doc)} for Script Tool.json`, await scriptToolFile(doc)) } catch (e) { toast({ tone: 'error', message: e instanceof Error ? e.message : String(e) }) }
   }
   return (
-    <Dialog title="Official PDF" width={500} onClose={onClose}>
       <div className="official">
         <p>The official Script Tool makes this PDF itself, so it's the real format. {url ? 'It opens in a new tab with your script loaded.' : "This script is too big for a link, or has pictures you uploaded, so it goes across as a file."}</p>
         {!url && <Button variant="primary" onClick={() => void save()}><Download size={16} />Download the script file</Button>}
@@ -42,6 +42,5 @@ export const OfficialPdf = ({ onClose }: { onClose: () => void }): ReactNode => 
         </ol>
         <p className="official__note">Paper size and page choices are under Export Options & Preview.{url && ' The link contains your script, so the Script Tool’s server receives it.'}</p>
       </div>
-    </Dialog>
   )
 }

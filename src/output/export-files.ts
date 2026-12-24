@@ -1,9 +1,8 @@
 /** What the export dialog writes, without any UI. */
 import type { CustomCharacter, ScriptDoc } from '@shared/types'
 import { artUrl, rasterize } from '../lib/art'
-import { download, downloadZip, safeName } from '../lib/platform'
+import { downloadZip, safeName } from '../lib/platform'
 import { iconFileName, toScriptJson } from '../lib/scriptJson'
-import { buildDocument, documentToPngs, type DocumentOptions } from './documents'
 
 /** What to do with pictures that exist only in this browser. */
 export type IconChoice = 'none' | 'host' | 'embed'
@@ -33,21 +32,4 @@ export const downloadIconPack = async (doc: ScriptDoc): Promise<void> => {
     ...Object.fromEntries(Object.entries(icons).map(([id, data]) => [iconFileName(id), data])),
     [`${safeName(fileBase(doc))}.json`]: await scriptJsonText(doc, 'host')
   })
-}
-
-const toDataUrl = (blob: Blob): Promise<string> =>
-  new Promise((done, fail) => {
-    const reader = new FileReader()
-    reader.onload = () => done(reader.result as string)
-    reader.onerror = () => fail(reader.error)
-    reader.readAsDataURL(blob)
-  })
-
-/** One PNG, or a zip when the sheet runs to several pages. */
-export const downloadSheetPng = async (doc: ScriptDoc, options: DocumentOptions): Promise<void> => {
-  const pages = await documentToPngs(buildDocument(doc, 'sheet', options), options.pageSize)
-  if (!pages.length) throw new Error('The sheet came out empty.')
-  if (pages.length === 1) return download(`${fileBase(doc)}.png`, pages[0])
-  const files = await Promise.all(pages.map(async (page, i) => [`${safeName(fileBase(doc))} ${i + 1}.png`, await toDataUrl(page)] as const))
-  downloadZip(`${fileBase(doc)} pictures.zip`, Object.fromEntries(files))
 }

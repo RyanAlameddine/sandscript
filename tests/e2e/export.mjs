@@ -124,8 +124,15 @@ try {
     await shot('manual-link')
     await page.evaluate(() => { navigator.clipboard.writeText = window.realWrite })
   })
+  await check('the PDF comes from the official Script Tool', async () => {
+    await button('Get the PDF').click()
+    await dialog.getByRole('link', { name: 'Open the Script Tool' }).waitFor()
+    await shots('pdf')
+    await button('Close').click()
+    await button('Get the PDF').waitFor()
+  })
   await check('print buttons run without an error', async () => {
-    for (const name of ['Script sheet', 'Night order', 'Almanac', 'Tokens']) {
+    for (const name of ['Almanac', 'Tokens']) {
       await button(name).click()
       await button(name).and(page.locator(':enabled')).waitFor({ timeout: 20_000 })
     }
@@ -150,22 +157,13 @@ try {
     assert.ok(await button('Download JSON').isDisabled())
     assert.ok(await button('Copy JSON').isDisabled())
     assert.equal(await dialog.getByRole('radio').count(), 0)
-    assert.ok(await button('Script sheet').isEnabled())
+    assert.ok(await button('Get the PDF').isDisabled())
+    assert.ok(await button('Tokens').isEnabled())
     await button('Edit Sand Rider').click()
     assert.equal(await store((s) => s.getState().studio.original.id), 'sandrider')
     assert.equal(await store((s) => s.getState().exportOpen), false)
     await store((s) => s.getState().closeStudio())
   })
-  if (process.argv.includes('--documents')) {
-    await check('picture of the sheet', async () => {
-      await open()
-      const file = await downloadFrom('Download PNG')
-      if (file.name.endsWith('.png')) assert.ok(isPng(file.bytes) > 800)
-      else for (const bytes of Object.values(unzipSync(file.bytes))) assert.ok(isPng(bytes) > 800)
-      console.log('     ', file.name, file.bytes.length)
-      await shut()
-    })
-  }
   assert.deepEqual(problems, [])
   console.log(`done in ${Math.round((Date.now() - started) / 1000)}s`)
 } catch (e) {

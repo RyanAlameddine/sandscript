@@ -6,12 +6,20 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { isWaking } from '../lib/data'
 import { scriptCharacters } from '../lib/doc'
 import { nightSteps, type NightStep } from '../lib/night'
-import { StepSign } from '../output/doc-night'
 import { nightText } from '../output/doc-parts'
 import { useStore } from '../store'
 import { Button, Empty, Segmented } from '../ui'
 import { Token } from '../ui/Token'
 import './night.css'
+
+/** Small signs for the steps that aren't characters. */
+const StepSign = ({ id, size }: { id: string; size: string }): ReactNode => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="step__sign">
+    {id === 'dusk' && <path d="M19 14.500A7.500 7.500 0 0 1 9.500 5 7.500 7.500 0 1 0 19 14.500Z" />}
+    {id === 'dawn' && <path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 5.500v3M4.500 10l2 1.700M19.500 10l-2 1.700" />}
+    {(id === 'minioninfo' || id === 'demoninfo') && <><circle cx="12" cy="12" r="8.500" /><path d="M12 11v5M12 8v.1" /></>}
+  </svg>
+)
 
 const NIGHTS: { id: NightKey; label: string; asleep: string }[] = [
   { id: 'firstNight', label: 'First night', asleep: "Don't wake on the first night" },

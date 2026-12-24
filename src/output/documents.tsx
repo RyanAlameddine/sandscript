@@ -5,23 +5,20 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { genericArt } from '../lib/art'
 import { AlmanacPages } from './doc-almanac'
 import { documentCss, fontCss, type PaperStyle } from './doc-css'
-import { NightPages } from './doc-night'
 import { ART_SCALE } from './doc-parts'
-import { SheetPages } from './doc-sheet'
 import { TokenPages } from './doc-tokens'
 
-export type DocumentKind = 'sheet' | 'night' | 'almanac' | 'tokens'
-export interface DocumentOptions { pageSize: PageSize; /** Paper look of the sheet. */ style?: PaperStyle }
+/** What the official Script Tool doesn't print. The script itself always comes from the tool (script-tool.ts). */
+export type DocumentKind = 'almanac' | 'tokens'
+export interface DocumentOptions { pageSize: PageSize; /** Paper look of the almanac. */ style?: PaperStyle }
 
-export const DOCUMENT_NAMES: Record<DocumentKind, string> = { sheet: 'Player sheet', night: 'Night sheet', almanac: 'Almanac', tokens: 'Tokens' }
+export const DOCUMENT_NAMES: Record<DocumentKind, string> = { almanac: 'Almanac', tokens: 'Tokens' }
 
 /** A complete, self-contained HTML document (absolute asset URLs, inline CSS, @page size, no scripts). */
 export const buildDocument = (doc: ScriptDoc, kind: DocumentKind, options: DocumentOptions): string => {
   const size = options.pageSize
   const paper = options.style ?? 'desert'
   const pages: Record<DocumentKind, () => ReactNode> = {
-    sheet: () => <SheetPages doc={doc} size={size} paper={paper} />,
-    night: () => <NightPages doc={doc} size={size} paper={paper} />,
     almanac: () => <AlmanacPages doc={doc} size={size} paper={paper} />,
     tokens: () => <TokenPages doc={doc} size={size} />
   }
@@ -31,7 +28,7 @@ export const buildDocument = (doc: ScriptDoc, kind: DocumentKind, options: Docum
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
-        <title>{kind === 'sheet' ? name : `${name}: ${DOCUMENT_NAMES[kind].toLowerCase()}`}</title>
+        <title>{`${name}: ${DOCUMENT_NAMES[kind].toLowerCase()}`}</title>
         <style data-fonts="" dangerouslySetInnerHTML={{ __html: fontCss() }} />
         <style dangerouslySetInnerHTML={{ __html: documentCss(size) }} />
       </head>

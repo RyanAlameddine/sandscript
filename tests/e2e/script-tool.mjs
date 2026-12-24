@@ -5,7 +5,7 @@ import { launch } from './launch.mjs'
 import { EXTRAS, FULL } from './fixtures-sheet.mjs'
 
 const { page, context, shot, store } = await launch('script-tool')
-const dialog = page.locator('dialog[open]')
+const panel = page.locator('.official')
 // The tool can't reach this test's local server, so it gets the icons from here.
 await context.route('**/glyphs/*.svg', async (r) => { const icon = await page.request.get(r.request().url()); await r.fulfill({ body: await icon.body(), contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' } }) })
 /** Follows the dialog's own instructions. */
@@ -45,21 +45,20 @@ const follow = async (address, file, out) => {
   await tool.close()
   return icons
 }
-const openDialog = async (doc) => { await store((s, d) => { s.getState().loadDoc(d, null); s.getState().setView('sheet') }, doc); await page.getByRole('button', { name: 'Official PDF' }).click(); await dialog.waitFor() }
+const openPdf = async (doc) => { await store((s, d) => { s.getState().loadDoc(d, null); s.getState().setView('sheet') }, doc); await panel.waitFor() }
 
-await openDialog(EXTRAS)
+await openPdf(EXTRAS)
 await shot('link')
-const icons = await follow(await dialog.getByRole('link', { name: 'Open the Script Tool' }).getAttribute('href'), null, '.shots/official-link.pdf')
+const icons = await follow(await panel.getByRole('link', { name: 'Open the Script Tool' }).getAttribute('href'), null, '.shots/official-link.pdf')
 assert.ok(icons.length >= 4 && icons.every((s) => s === 200), `icons: ${icons}`)
 console.log('ok   by link, with drawn icons')
 
-await dialog.getByRole('button', { name: 'Close' }).click()
 const uploaded = structuredClone(FULL)
 uploaded.customs.sandrider.art = { kind: 'image', dataUrl: await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'red'; g.fillRect(8, 8, 48, 48); return c.toDataURL() }) }
-await openDialog(uploaded)
+await openPdf(uploaded)
 await page.setViewportSize({ width: 390, height: 800 }); await shot('file-phone'); await page.setViewportSize({ width: 1440, height: 900 })
-const [file] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download the script file' }).click()])
+const [file] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Download the script file' }).click()])
 await file.saveAs('.shots/for-tool.json')
-await follow(await dialog.getByRole('link', { name: 'Open the Script Tool' }).getAttribute('href'), '.shots/for-tool.json', '.shots/official-file.pdf')
+await follow(await panel.getByRole('link', { name: 'Open the Script Tool' }).getAttribute('href'), '.shots/for-tool.json', '.shots/official-file.pdf')
 console.log('ok   by file, with an uploaded picture')
 process.exit(0)

@@ -1,18 +1,15 @@
-import type { CustomCharacter, PageSize, ScriptDoc } from '@shared/types'
+import type { CustomCharacter, ScriptDoc } from '@shared/types'
 import { describe, expect, it } from 'vitest'
-import { OFFICIAL } from '@/lib/data'
 import { emptyDoc, newCustomCharacter } from '@/lib/doc'
 import { flow, type Block } from '@/output/doc-flow'
 import { lineCount } from '@/output/doc-metrics'
-import { layoutNight } from '@/output/doc-night'
-import { layoutSheet } from '@/output/doc-sheet'
 import { layoutTokens } from '@/output/doc-tokens'
 import { buildDocument, type DocumentKind } from '@/output/documents'
 // @ts-expect-error plain JavaScript, shared with the browser test
 import * as fixtures from './e2e/fixtures-sheet.mjs'
 
-const { SMALL, FULL, EXTRAS, HUGE } = fixtures as unknown as Record<string, ScriptDoc>
-const KINDS: DocumentKind[] = ['sheet', 'night', 'almanac', 'tokens']
+const { SMALL, FULL, HUGE } = fixtures as unknown as Record<string, ScriptDoc>
+const KINDS: DocumentKind[] = ['almanac', 'tokens']
 const pageCount = (html: string): number => html.split('<section class="page"').length - 1
 const withCustom = (patch: Partial<CustomCharacter>, meta: Partial<ScriptDoc['meta']> = {}): ScriptDoc => {
   const c: CustomCharacter = { ...newCustomCharacter('minion'), id: 'x', name: 'Rider', ability: 'Rides.', firstNight: 5, otherNight: 5, ...patch }
@@ -38,17 +35,11 @@ describe('buildDocument', () => {
     }
   })
   it('sets the paper size and carries no scripts', () => {
-    const a4 = buildDocument(SMALL, 'sheet', { pageSize: 'A4' })
+    const a4 = buildDocument(SMALL, 'tokens', { pageSize: 'A4' })
     expect(a4).toMatch(/^<!doctype html>/)
     expect(a4).toContain('@page { size: 210mm 297mm; margin: 0; }')
     expect(a4).not.toContain('<script')
-    expect(buildDocument(SMALL, 'sheet', { pageSize: 'Letter' })).toContain('@page { size: 8.5in 11in; margin: 0; }')
-  })
-  it('prints every character once, with travellers, jinxes and homebrew rules', () => {
-    const html = buildDocument(EXTRAS, 'sheet', { pageSize: 'A4' })
-    for (const id of EXTRAS.characterIds) expect(html.split(`data-character="${id}"`), id).toHaveLength(2)
-    expect(html).toContain('Homebrew rules')
-    expect(html).toContain('Reverend Mother and Imp:')
+    expect(buildDocument(SMALL, 'tokens', { pageSize: 'Letter' })).toContain('@page { size: 8.5in 11in; margin: 0; }')
   })
   it('explains only homebrew in the almanac', () => {
     const html = buildDocument(FULL, 'almanac', { pageSize: 'A4' })
@@ -61,32 +52,6 @@ describe('buildDocument', () => {
 })
 
 describe('pagination', () => {
-  const size = (doc: ScriptDoc, page: PageSize): { pages: number; b: number; ok: boolean } => {
-    const { s, pages } = layoutSheet(doc, page, 'desert')
-    return { pages: pages.length, b: s.b, ok: pages.every((p) => p.left >= 0) }
-  }
-  it.each(['A4', 'Letter'] as const)('fits a full script on one %s page in readable type', (page) => {
-    expect(size(SMALL, page)).toMatchObject({ pages: 1, ok: true })
-    const full = size(FULL, page)
-    expect(full).toMatchObject({ pages: 1, ok: true })
-    expect(full.b).toBeGreaterThanOrEqual(7.5)
-  })
-  it('flows forty characters onto a second page without losing or repeating any', () => {
-    expect(size(HUGE, 'Letter')).toMatchObject({ pages: 2, ok: true })
-    const html = buildDocument(HUGE, 'sheet', { pageSize: 'Letter' })
-    for (const id of HUGE.characterIds) expect(html.split(`data-character="${id}"`), id).toHaveLength(2)
-  })
-  it('copes with every official character at once', () => {
-    const all = { ...emptyDoc(), characterIds: OFFICIAL.map((c) => c.id) }
-    const { pages } = layoutSheet(all, 'A4', 'plain')
-    expect(pages.length).toBeGreaterThan(3)
-    expect(pages.every((p) => p.left >= 0)).toBe(true)
-    expect(layoutNight(all, 'otherNight', 'A4', 'desert').pages.every((p) => p.left >= 0)).toBe(true)
-  })
-  it('shrinks the type rather than cutting off an enormous ability', () => {
-    const { pages } = layoutSheet(withCustom({ ability: 'The worm turns beneath the sand. '.repeat(300) }), 'A4', 'desert')
-    expect(pages.every((p) => p.left >= 0)).toBe(true)
-  })
   it('keeps tokens on the paper', () => {
     for (const [page, w, h] of [['A4', 210, 297], ['Letter', 215.9, 279.4]] as const) {
       const sheets = layoutTokens(HUGE, page)

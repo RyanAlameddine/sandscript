@@ -28,8 +28,7 @@ const open = async (doc, kind, options) => {
 
 await check('no document overflows its pages, in the browser or in the PDF', async () => {
   const cases = [
-    [SMALL, 'sheet', 1], [FULL, 'sheet', 1], [EXTRAS, 'sheet', 2], [HUGE, 'sheet', 2],
-    [SMALL, 'night', 2], [FULL, 'night', 2], [HUGE, 'night'], [AFTERDAWN, 'night'], [FULL, 'almanac', 2], [FULL, 'tokens'], [HUGE, 'tokens']
+    [SMALL, 'almanac', 1], [FULL, 'almanac', 2], [HUGE, 'almanac', 2], [SMALL, 'tokens'], [FULL, 'tokens'], [HUGE, 'tokens']
   ]
   for (const [i, [doc, kind, count]] of cases.entries()) for (const pageSize of ['A4', 'Letter']) {
     const style = ['desert', 'parchment', 'plain'][i % 3]
@@ -43,29 +42,39 @@ await check('no document overflows its pages, in the browser or in the PDF', asy
 })
 await paper.close()
 
+const pick = (name) => page.locator('.sheet__kinds').getByRole('button', { name }).click()
+await check('the sheet page offers one PDF of the script, the official one', async () => {
+  await load(FULL, 'sheet')
+  await page.getByRole('heading', { name: 'PDF', exact: true }).waitFor()
+  assert.deepEqual(await page.$$eval('.sheet__kinds strong', (e) => e.map((x) => x.textContent)), ['PDF', 'Almanac', 'Tokens'])
+  assert.match(await page.getByRole('link', { name: 'Open the Script Tool' }).getAttribute('href'), /^https:\/\/script\.bloodontheclocktower\.com\/\?script=/)
+  assert.equal(await page.getByRole('button', { name: /Print/ }).count(), 0)
+})
+
 await check('the preview follows the script and keeps its place', async () => {
   await load(HUGE, 'sheet')
-  const pages = () => page.frameLocator('.sheet iframe').locator('.page').count()
+  await pick(/^Almanac/)
   await page.waitForFunction(() => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.page').length === 2)
   await page.$eval('.sheet__stage', (e) => { e.scrollTop = 500 })
   await store((s) => s.getState().setMeta({ name: 'Renamed at dusk' }))
-  await page.waitForFunction(() => document.querySelector('.sheet iframe').contentDocument.querySelector('h1')?.textContent === 'Renamed at dusk')
+  await page.waitForFunction(() => document.querySelector('.sheet iframe').contentDocument.querySelector('.mast p')?.textContent === 'Renamed at dusk')
   assert.equal(await page.$eval('.sheet__stage', (e) => e.scrollTop), 500)
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await page.getByRole('button', { name: 'Fit width' }).click()
-  await page.getByRole('button', { name: /^Night sheet/ }).click()
-  await page.getByText('3 pages').waitFor()
-  assert.equal(await pages(), 3)
+  await pick(/^Tokens/)
+  await page.waitForFunction(() => document.querySelector('.sheet iframe').contentDocument.querySelector('.cut'))
 })
 
 await check('pages save as pictures', async () => {
-  await load(FULL, 'sheet')
-  await page.getByRole('button', { name: /^Player sheet/ }).click()
+  await load(SMALL, 'sheet')
+  await store((s, c) => { s.getState().loadDoc({ ...s.getState().doc, characterIds: [...s.getState().doc.characterIds, 'sandrider'], customs: { sandrider: c } }, null); s.getState().setView('sheet') }, FULL.customs.sandrider)
+  await pick(/^Almanac/)
+  await page.getByText('1 page', { exact: true }).waitFor()
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as picture' }).click()])
   const png = readFileSync(await file.path())
   assert.equal(png.subarray(1, 4).toString(), 'PNG')
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1587, 2245])
-  // Drawn, not blank: the sheet has many colours.
+  // Drawn, not blank: the page has many colours.
   const colours = await page.evaluate(async (b64) => {
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
     const c = new OffscreenCanvas(200, 280).getContext('2d')
@@ -75,7 +84,7 @@ await check('pages save as pictures', async () => {
     for (let i = 0; i < data.length; i += 4) seen.add(`${data[i] >> 4},${data[i + 1] >> 4},${data[i + 2] >> 4}`)
     return seen.size
   }, png.toString('base64'))
-  assert.ok(colours > 60, `only ${colours} colours`)
+  assert.ok(colours > 25, `only ${colours} colours`)
 })
 
 await check('a picture that cannot be shared falls back to the team icon', async () => {
@@ -84,7 +93,7 @@ await check('a picture that cannot be shared falls back to the team icon', async
   doc.customs.sandrider.art = { kind: 'url', urls: [url] }
   const size = await page.evaluate(async (d) => {
     const m = await import('/src/output/documents.tsx')
-    return (await m.documentToPngs(m.buildDocument(d, 'sheet', { pageSize: 'A4' }), 'A4', 1))[0].size
+    return (await m.documentToPngs(m.buildDocument(d, 'almanac', { pageSize: 'A4' }), 'A4', 1))[0].size
   }, doc)
   assert.ok(size > 50_000)
 })
@@ -136,18 +145,12 @@ await check('steps move by keyboard and by drag', async () => {
   assert.equal(await store((s) => !!s.getState().doc.firstNight), false)
 })
 
-await check('Leviathan and Vizier act after dawn, in the view and in print', async () => {
+await check('Leviathan and Vizier act after dawn', async () => {
   const doc = AFTERDAWN
   await load(doc, 'night')
   await page.waitForSelector('[data-step="leviathan"]')
   const shown = await order('First night')
   assert.deepEqual(new Set(shown.slice(shown.indexOf('dawn') + 1)), new Set(['leviathan', 'vizier']))
-  const printed = await page.evaluate(async (d) => {
-    const html = (await import('/src/output/documents.tsx')).buildDocument(d, 'night', { pageSize: 'A4' })
-    const first = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.page')[0]
-    return [...first.querySelectorAll('[data-block]')].map((e) => e.dataset.block)
-  }, doc)
-  assert.deepEqual(printed, shown)
   if (process.argv.includes('--shots')) await shot('night-after-dawn')
 })
 

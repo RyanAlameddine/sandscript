@@ -71,7 +71,7 @@ const entryParts = (doc: ScriptDoc, c: CustomCharacter, width: number): Block[] 
 
 export const AlmanacPages = ({ doc, size, paper }: { doc: ScriptDoc; size: PageSize; paper: PaperStyle }): ReactNode => {
   const width = PAPER[size].w - PAD * 2
-  const room = bodyRoom(size, paper, true)
+  const room = bodyRoom(size, paper)
   const total = (blocks: Block[]): number => blocks.reduce((n, b) => n + b.h + BETWEEN, 0)
   const queue: Block[] = []
   let page = 0
@@ -87,7 +87,7 @@ export const AlmanacPages = ({ doc, size, paper }: { doc: ScriptDoc; size: PageS
   })
   const pages = queue.length ? flow(queue, room, BETWEEN) : [{ blocks: [], left: room(0) }]
   return pages.map((p, i) => (
-    <Page key={i} doc={doc} size={size} paper={paper} index={i} count={pages.length} compact heading="Almanac" spare={spread(p, 0).spare} style={{ '--b': pt(B), '--side': pt(SIDE), '--between': pt(BETWEEN) }}>
+    <Page key={i} doc={doc} size={size} paper={paper} index={i} count={pages.length} heading="Almanac" spare={spread(p, 0).spare} style={{ '--b': pt(B), '--side': pt(SIDE), '--between': pt(BETWEEN) }}>
       {p.blocks.length ? p.blocks.map((b) => b.render(0)) : <p className="copy">This script has no homebrew characters, so there is nothing to explain.</p>}
     </Page>
   ))
