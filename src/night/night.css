@@ -1,0 +1,49 @@
+.night { height: 100%; overflow: auto; scrollbar-gutter: stable; }
+.night--empty { display: grid; place-items: center; }
+.night__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s7); max-width: 1320px; margin: 0 auto; padding: 0 var(--s6) var(--s7); }
+.night__tabs { display: none; }
+
+.night__head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 64px; padding-left: var(--s2); background: var(--bg); }
+.night__head h2 { font-size: var(--text-xl); }
+.night__manual { display: flex; align-items: center; gap: var(--s3); color: var(--text-2); font-size: var(--text-sm); }
+
+.night__list { list-style: none; margin: 0; padding: 0; }
+.night__step { position: relative; display: grid; grid-template-columns: 52px 44px minmax(0, 1fr); gap: 0 var(--s3); align-items: center; min-height: 64px; padding: 9px var(--s2) 9px 0; border-top: 1px solid var(--line); background: var(--bg); }
+.night__step[data-dragging] { z-index: 3; background: var(--raised); border-color: transparent; border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+.night__grip { display: flex; align-items: center; justify-content: space-between; align-self: stretch; min-height: 44px; width: 52px; padding: 0 var(--s1) 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-3); font-variant-numeric: tabular-nums; cursor: grab; touch-action: none; }
+.night__grip span { min-width: 20px; text-align: right; }
+.night__grip:hover { color: var(--text); background: var(--hover); }
+.night__grip:active { cursor: grabbing; }
+.night__grip--fixed { justify-content: flex-end; pointer-events: none; }
+.night__art { display: grid; place-items: center; width: 44px; color: var(--text-3); }
+
+.night__text h3 { font-size: 15px; color: var(--team, var(--text)); }
+.night__text p { margin-top: 2px; color: var(--text); text-wrap: pretty; user-select: text; overflow-wrap: anywhere; }
+.night__step[data-special] { min-height: 52px; }
+.night__step[data-special] h3 { font-size: var(--text-md); color: var(--text-2); }
+.night__step[data-special] p { font-size: var(--text-sm); color: var(--text-2); }
+.night .info { font: 600 .96em/1 var(--font-display); }
+.night .mark { display: inline-block; width: 12px; height: 12px; vertical-align: -1.500px; margin: 0 1px; color: #57452f; }
+.night__edit { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.night__edit:hover { text-decoration-color: currentColor; }
+.night__text .night__missing { color: var(--text-2); }
+.night__link { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.night__asleep { margin-top: var(--s5); padding-left: var(--s2); }
+.night__asleep h3 { font: 550 var(--text-sm)/1.4 var(--font-ui); color: var(--text-2); }
+.night__asleep ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: var(--s2) 0 0; padding: 0; list-style: none; }
+.night__asleep li { color: var(--team); font-size: var(--text-md); }
+
+@media (max-width: 1100px) { .night__cols { gap: 0 var(--s5); padding: 0 var(--s4) var(--s6); } }
+@media (max-width: 860px) {
+  .night__tabs { position: sticky; top: 0; z-index: 3; display: block; padding: var(--s2) var(--s4); background: var(--bg); }
+  .night__tabs .seg { display: flex; } .night__tabs button { flex: 1; height: 40px; justify-content: center; }
+  .night__cols { display: block; }
+  .night__col[data-shown='false'] { display: none; }
+  .night__head { position: static; min-height: 0; } .night__head h2 { display: none; }
+  .night__manual { flex: 1; justify-content: space-between; padding: var(--s2) 0; } .night__manual .btn { height: 40px; }
+  .night__step { grid-template-columns: 48px 44px minmax(0, 1fr); gap: 0 var(--s2); padding-right: 0; }
+  .night__grip { width: 48px; }
+  .night__asleep ul { gap: 0 16px; } .night__asleep li { line-height: 40px; } .night__edit { min-height: 28px; } .night__asleep .night__edit { min-height: 40px; }
+  .night__link { min-height: 40px; padding: 0 6px; }
+}

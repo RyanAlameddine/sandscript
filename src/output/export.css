@@ -1,0 +1,38 @@
+.export h3 { font-size: var(--text-lg); }
+.export-part__text { min-width: 0; }
+.export-part__text p { margin-top: 2px; color: var(--text-2); text-wrap: pretty; }
+.export-empty { color: var(--text-2); }
+
+.export-main { display: grid; gap: var(--s4); padding-bottom: var(--s5); }
+.export-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+
+/* Everything after the JSON is one line each: what it is, then the button. */
+.export-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3) var(--s5); align-items: center; padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.export-part:last-child { padding-bottom: 0; }
+.export-part > .btn { min-width: 124px; }
+.export-actions--print, .export-manual { grid-column: 1 / -1; }
+.export-warning { display: block; margin-top: var(--s1); color: var(--warn); }
+
+.export-errors { padding-left: var(--s4); border-left: 2px solid var(--danger); }
+.export-errors > p { font-weight: 550; }
+.export-errors ul { margin: var(--s1) 0 0; padding: 0; list-style: none; }
+.export-errors li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 34px; color: var(--text-2); }
+.export-errors li span { min-width: 0; overflow-wrap: anywhere; }
+
+.export-icons { display: grid; gap: var(--s3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.export-icons legend { padding: 0; margin-bottom: var(--s3); text-wrap: pretty; }
+.export-icons label:has(input[type='radio']) { display: flex; gap: 10px; cursor: pointer; }
+.export-icons input[type='radio'] { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
+.export-icons small { display: block; font-size: var(--text-sm); color: var(--text-2); }
+.export-host { display: grid; justify-items: start; gap: var(--s3); margin-left: 26px; }
+.export-host .field { width: 100%; }
+.export-url { color: var(--text-2); overflow-wrap: anywhere; user-select: text; }
+
+@media (max-width: 640px) {
+  .export .btn { min-height: 40px; }
+  .export .seg button { height: 40px; }
+  .export-icons label:has(input[type='radio']) { min-height: 40px; }
+  .export-part { grid-template-columns: minmax(0, 1fr); }
+  .export-part > .btn, .export-part > .seg { justify-self: start; }
+  .export-errors li { padding-block: 4px; }
+}

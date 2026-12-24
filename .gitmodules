@@ -1,0 +1,3 @@
+[submodule "vendor/botcscriptcheck"]
+	path = vendor/botcscriptcheck
+	url = https://github.com/botcscriptcheck/botcscriptcheck.github.io
