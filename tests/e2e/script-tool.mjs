@@ -17,6 +17,8 @@ const follow = async (address, file, out) => {
   await tool.goto(address)
   // The PDF maker only starts loading once the welcome tour is closed; Export PDF is disabled until then.
   if (!(await tool.evaluate(() => localStorage.getItem('tg_tours_complete')))) {
+    await tool.getByText('Welcome!').waitFor()
+    await tool.waitForTimeout(1500) // it ignores presses while it appears
     await tool.locator('.tg-dialog-close-btn').click()
     await tool.getByText('Welcome!').waitFor({ state: 'hidden' })
   }
