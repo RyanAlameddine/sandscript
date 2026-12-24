@@ -1,6 +1,8 @@
 # Sandscript
 
-A visual script builder for Blood on the Clocktower. Mix official characters with your own, set the night order, then print it or export it for the official app.
+A visual script builder for Blood on the Clocktower: **https://ryanalameddine.github.io/sandscript/**
+
+Mix official characters with your own, set the night order, then print it or export it for the official app.
 
 Everything runs in the browser. Scripts are kept on your device and never uploaded.
 
@@ -12,7 +14,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` writes the static site to `dist/`. Publishing is manual: run the "Deploy to GitHub Pages" workflow, once Settings > Pages > Source is set to "GitHub Actions". The published site may be public even if this repository is private.
+`npm run build` writes the static site to `dist/`. Pushing to `main` tests the app and publishes it to https://ryanalameddine.github.io/sandscript/.
 
 ## Files
 
