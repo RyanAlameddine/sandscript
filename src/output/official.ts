@@ -12,7 +12,8 @@ import { GLYPHS, glyphFile } from '../studio/glyphs'
 import { documentCss } from './doc-css'
 import type { OfficialJob, OfficialReply } from './official.worker'
 
-export type OfficialKind = 'sheet' | 'night'
+/** `all` is both in one file, as the tool makes it. */
+export type OfficialKind = 'sheet' | 'night' | 'all'
 export interface OfficialPages { pdf: Uint8Array; /** The same pages, for the preview and for pictures. */ html: string }
 
 /** The tool's options as they stand when nobody has changed them. */
@@ -20,7 +21,7 @@ export const toolOptions = (kind: OfficialKind, size: PageSize): object => {
   const columns = Object.fromEntries(['townsfolk', 'outsiders', 'minions', 'demons'].map((t) => [t, { balance_cols: 'infer' }]))
   const font = { size: 1, title: { name: 'OFL Sorts Mill Goudy' }, author: { name: 'OFL Sorts Mill Goudy' }, body: { name: 'Trade Gothic LT Std' }, characterName: { name: 'Trade Gothic LT Std' } }
   return {
-    language: 'en', page: { size: size === 'A4' ? 'a4' : 'us-letter', export: { playerSheet: kind === 'sheet', stSheet: kind === 'sheet', nightSheet: kind === 'night' }, autosize: false },
+    language: 'en', page: { size: size === 'A4' ? 'a4' : 'us-letter', export: { playerSheet: kind !== 'night', stSheet: kind !== 'night', nightSheet: kind !== 'sheet' }, autosize: false },
     scriptSize: 'standard', teensyLandscape: false, scaling: 1, selectedTheme: 'std', theme: { std: { ...columns, font, semanticLineBreaks: false } },
     iconScale: 1, iconDisplacement: 0, tinyNPCs: { max: 3, iconsOnly: false }, displayPlayerCountTable: true,
     stSheet: { compactNightSheet: true }, nightSheet: { includeTravellers: false }, adjust: {}

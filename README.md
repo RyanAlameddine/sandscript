@@ -16,6 +16,8 @@ npm run dev
 
 `npm run build` writes the static site to `dist/`. Pushing to `main` tests the app and publishes it to https://ryanalameddine.github.io/sandscript/.
 
+Each push also turns every `.sandscript` file in `examples/` into its official PDF (A4: player sheet, Storyteller sheet and night sheets), at `https://ryanalameddine.github.io/sandscript/examples/<file name>.pdf`. To make them locally, run `npm run build`, then `npm run examples`; they land in `dist/examples/`.
+
 ## Files
 
 - `.sandscript` is the project: your script, homebrew, pictures and private notes.

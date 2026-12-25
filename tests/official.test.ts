@@ -8,12 +8,13 @@ import { officialIcons, toolOptions } from '@/output/official'
 import * as fixtures from './e2e/fixtures-sheet.mjs'
 
 const { FULL } = fixtures as unknown as Record<string, ScriptDoc>
-const pages = (kind: 'sheet' | 'night'): unknown => (toolOptions(kind, 'A4') as { page: { export: unknown } }).page.export
+const pages = (kind: 'sheet' | 'night' | 'all'): unknown => (toolOptions(kind, 'A4') as { page: { export: unknown } }).page.export
 
 describe('official PDF', () => {
   it('splits the official pages between the player sheet and the night sheet', () => {
     expect(pages('sheet')).toEqual({ playerSheet: true, stSheet: true, nightSheet: false })
     expect(pages('night')).toEqual({ playerSheet: false, stSheet: false, nightSheet: true })
+    expect(pages('all')).toEqual({ playerSheet: true, stSheet: true, nightSheet: true })
     expect(toolOptions('sheet', 'Letter')).toMatchObject({ page: { size: 'us-letter' } })
   })
   it('knows where every official icon is, on the site and for the layouts', () => {
