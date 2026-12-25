@@ -27,11 +27,11 @@
 <feGaussianBlur in="fat" stdDeviation="1.2"/><feOffset dy="1"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .45 0" result="shadow"/>
 <feMerge><feMergeNode in="shadow"/><feMergeNode in="rimFill"/><feMergeNode in="art"/></feMerge>
 </filter>
-<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d="M0 0h100v100H0z" fill="#fff"/><path d="M58 20 66 26 60 34 69 40 62 50 74 54 78 44 70 38 77 30 68 18ZM20 66 34 62 30 72 44 74 40 84 26 80Z" fill="#000"/></mask>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d="M0 0h100v100H0z" fill="#fff"/><path d="M11 58Q25 63.3 40 58Q25 60.7 11 58ZM78 43Q79.63 47.61 82 52Q82.37 46.39 78 43ZM50 58Q51.81 62.53 54 67Q54.19 61.47 50 58Z" fill="#000"/></mask>
 </defs>
 <g filter="url(#rim)">
 <g filter="url(#paper)"><path d="" fill="#f5eedd"/></g>
-<g filter="url(#ink)"><g mask="url(#m)"><path d="M23 52a27 27 0 1 0 54 0a27 27 0 1 0 -54 0ZM33 52a17 17 0 1 0 34 0a17 17 0 1 0 -34 0Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M80.85 48.91L96 52L80.85 55.09ZM79.13 62.59L85.14 68.92L76.45 68.17ZM71.65 74.19L78.68 87.96L66.81 78.05ZM59.88 81.38L58.68 90.02L53.85 82.76ZM46.15 82.76L39.76 96.85L40.12 81.38ZM33.19 78.05L25.68 82.49L28.35 74.19ZM23.55 68.17L8.56 71.96L20.87 62.59ZM19.15 55.09L11 52L19.15 48.91ZM20.87 41.41L8.56 32.04L23.55 35.83ZM28.35 29.81L25.68 21.51L33.19 25.95ZM40.12 22.62L39.76 7.15L46.15 21.24ZM53.85 21.24L58.68 13.98L59.88 22.62ZM66.81 25.95L78.68 16.04L71.65 29.81ZM76.45 35.83L85.14 35.08L79.13 41.41Z" fill="#1a82d0" fill-rule="evenodd"/></g><path d="M70 84 80 78 84 88 76 94ZM86 70 92 68 93 75 88 77Z" fill="#1a82d0"/></g>
+<g filter="url(#ink)"><g mask="url(#m)"><path d="M8 52H42L39 78C38 87 12 87 11 78Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M37 66 90 38 94 46 39 76Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M17 46Q8.79 34.21 19 20Q3.21 33.79 17 46Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M26 45Q42.2 28.91 25 10Q35.8 29.09 26 45Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M35 46Q49.33 36.58 41 22Q44.67 35.42 35 46Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M11.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM31.8 5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0ZM45 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z" fill="#1a82d0" fill-rule="evenodd"/></g><path d="" fill="#1a82d0"/></g>
 <g filter="url(#paper)"><path d="" fill="#f5eedd"/></g>
 </g>
 </svg>

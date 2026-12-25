@@ -77,11 +77,12 @@ const ICONS = {
     cut: lens(20, 46, 44, 47, 68, 46, 0.9) + lens(68, 46, 69, 70, 68, 92, 0.9) + lens(68, 46, 75, 39, 82, 32, 0.8) + ellipse(44, 69, 13, 14),
     inkTop: ellipse(44, 70, 8.5, 9.5)
   }],
-  // A broken halo, its light going out.
-  falseprophet: ['good', 9, {
-    ink: [ring(50, 52, 27, 17), around(14, (a, i) => 'M' + polar(50, 52, 31, a - 0.1) + 'L' + polar(50, 52, i % 2 === 0 ? 46 : 39, a) + 'L' + polar(50, 52, 31, a + 0.1) + 'Z')],
-    cut: 'M58 20 66 26 60 34 69 40 62 50 74 54 78 44 70 38 77 30 68 18Z' + 'M20 66 34 62 30 72 44 74 40 84 26 80Z',
-    inkTop: 'M70 84 80 78 84 88 76 94Z' + 'M86 70 92 68 93 75 88 77Z'
+  // A spice pipe, and the visions it brings.
+  spiceaddict: ['good', 9, {
+    ink: ['M8 52H42L39 78C38 87 12 87 11 78Z', 'M37 66 90 38 94 46 39 76Z',
+      lens(17, 46, 6, 34, 19, 20, 2.8), lens(26, 45, 39, 29, 25, 10, 3.2), lens(35, 46, 47, 36, 41, 22, 2.4),
+      circle(14, 12, 2.6) + circle(34, 5, 2.2) + circle(47, 15, 2)],
+    cut: lens(11, 58, 25, 62, 40, 58, 1.3) + lens(78, 43, 81, 47, 82, 52, 1.5) + lens(50, 58, 53, 62, 54, 67, 1.3)
   }],
   // The Duke's false tooth, and the gas it held.
   martyr: ['good', 31, {
