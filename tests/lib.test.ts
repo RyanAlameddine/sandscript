@@ -4,7 +4,7 @@ import Ajv from 'ajv/dist/2020'
 import addFormats from 'ajv-formats'
 import { describe, expect, it } from 'vitest'
 import { OFFICIAL, OFFICIAL_BY_ID } from '@/lib/data'
-import { activeJinxes, emptyDoc, newCustomCharacter, parseProject, uniqueId } from '@/lib/doc'
+import { activeJinxes, emptyDoc, newCustomCharacter, parseProject, sortForSheet, uniqueId } from '@/lib/doc'
 import { exportPriorities, nightSteps } from '@/lib/night'
 import { fromScriptJson, toScriptJson } from '@/lib/scriptJson'
 import { validate } from '@/lib/validate'
@@ -98,4 +98,19 @@ describe('document', () => {
     expect(validate(doc([...TB, 'x'], [custom('x')])).some((i) => i.addId === 'bootlegger')).toBe(true)
   })
   it('has bundled data', () => expect(OFFICIAL.length).toBeGreaterThan(170))
+})
+
+describe('sortForSheet', () => {
+  const sheet = new Set(['townsfolk', 'outsider', 'minion', 'demon'])
+  // The official data lists each base script in its sheet order.
+  it.each(['tb', 'bmr', 'snv'])('leaves %s in its official order', (edition) => {
+    const script = OFFICIAL.filter((c) => c.edition === edition && sheet.has(c.team))
+    expect(script.length).toBeGreaterThan(20)
+    expect(sortForSheet([...script].reverse()).map((c) => c.id)).toEqual(script.map((c) => c.id))
+  })
+  it('puts each dawn between each night and each day', () => {
+    const make = (id: string, ability: string): ReturnType<typeof newCustomCharacter> => ({ ...newCustomCharacter('minion'), id, name: id, ability })
+    const sorted = sortForSheet([make('c', 'Each day, nominate.'), make('b', 'Each dawn, choose a player.'), make('a', 'Each night*, choose a player.')])
+    expect(sorted.map((c) => c.id)).toEqual(['a', 'b', 'c'])
+  })
 })

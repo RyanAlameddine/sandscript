@@ -57,7 +57,7 @@ export const activeJinxes = (doc: ScriptDoc): ActiveJinx[] => {
 
 /** Official ordering convention: by ability opening, then by length. */
 const OPENINGS = [
-  'you start knowing', 'each night*', 'each night,', 'each night', 'each day', 'once per game, at night*', 'once per game, at night',
+  'you start knowing', 'each night,', 'each night*', 'each night', 'each dawn', 'each day', 'once per game, at night,', 'once per game, at night*', 'once per game, at night',
   'once per game, during the day', 'once per game', 'on your 1st night', 'on your 1st day', 'you think', 'you are', 'you have', 'you do not know',
   'you might', 'you', 'when you die', 'when you learn', 'when', 'if you die', 'if you died', 'if you are', 'if you', 'if the demon dies', 'if', 'all players', 'all', 'the 1st time', 'the', 'good', 'evil', 'players', 'minions'
 ]
