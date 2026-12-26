@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<defs>
+<linearGradient id="ramp" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="82"><stop offset="0" stop-color="#12a0c8"/><stop offset="0.3" stop-color="#0a86bb"/><stop offset="0.7" stop-color="#0670ae"/><stop offset="1" stop-color="#0660a4"/></linearGradient>
+<filter id="wear" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="85" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale=".55" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="blots" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".075" numOctaves="5" seed="96" result="n"/>
+<feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -5.1" result="a"/><feFlood flood-color="#00499a" flood-opacity=".6"/><feComposite in2="a" operator="in" result="dark"/>
+<feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 -5.4" result="b"/><feFlood flood-color="#4fc0de" flood-opacity=".4"/><feComposite in2="b" operator="in" result="pale"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pale"/><feMergeNode in="dark"/></feMerge>
+</filter>
+<filter id="card" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="85" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale=".55" xChannelSelector="R" yChannelSelector="G" result="art"/>
+<feMorphology in="art" operator="dilate" radius=".55" result="fat"/><feGaussianBlur in="fat" stdDeviation=".18" result="soft"/>
+<feFlood flood-color="#fbfaf5"/><feComposite in2="soft" operator="in" result="rim"/>
+<feTurbulence type="fractalNoise" baseFrequency=".1" numOctaves="4" seed="88" result="n"/><feColorMatrix in="n" values="0 0 0 0 .84 0 0 0 0 .82 0 0 0 0 .76 0 0 2.6 0 -1.35" result="s"/><feComposite in="s" in2="art" operator="in" result="stain"/>
+<feGaussianBlur in="fat" stdDeviation=".9"/><feOffset dx=".5" dy=".8"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .08 0 0 0 .42 0" result="shadow"/>
+<feMerge><feMergeNode in="shadow"/><feMergeNode in="rim"/><feMergeNode in="art"/><feMergeNode in="stain"/></feMerge>
+</filter>
+<mask id="shape" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><g transform="translate(17 17) scale(0.66)" stroke-linejoin="round" stroke-linecap="round"><path d="M2 84C22 68 40 62 56 68 70 74 84 72 98 64V96H2Z" fill="#fff" fill-rule="evenodd"/><path d="M50 70Q49 52 50 30Q45 52 50 70Z" fill="#fff" fill-rule="evenodd"/><path d="M50 48C36 46 26 36 24 22 38 24 49 34 50 48Z" fill="#fff" fill-rule="evenodd"/><path d="M50 38C62 36 72 26 74 10 60 12 51 24 50 38Z" fill="#fff" fill-rule="evenodd"/><path d="M84 30C87 37 91 40 91 45 91 49 88 52 84 52 80 52 77 49 77 45 77 40 81 37 84 30Z" fill="#fff" fill-rule="evenodd"/><path d="M29 26Q37.29 34.71 48 45Q38.71 33.29 29 26ZM70 15Q59.26 23.33 52 35Q60.74 24.67 70 15ZM12 86Q36.24 73.38 58 78Q35.76 70.62 12 86ZM50 90Q72.33 83.15 92 78Q71.67 80.85 50 90Z" fill="#fff"/></g></mask>
+<mask id="line" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><g filter="url(#wear)"><g transform="translate(17 17) scale(0.66)" stroke-linejoin="round" stroke-linecap="round"><path d="M2 84C22 68 40 62 56 68 70 74 84 72 98 64V96H2Z" fill="#fff" fill-rule="evenodd"/><path d="M50 70Q49 52 50 30Q45 52 50 70Z" fill="#fff" fill-rule="evenodd"/><path d="M50 48C36 46 26 36 24 22 38 24 49 34 50 48Z" fill="#fff" fill-rule="evenodd"/><path d="M50 38C62 36 72 26 74 10 60 12 51 24 50 38Z" fill="#fff" fill-rule="evenodd"/><path d="M84 30C87 37 91 40 91 45 91 49 88 52 84 52 80 52 77 49 77 45 77 40 81 37 84 30Z" fill="#fff" fill-rule="evenodd"/><path d="M29 26Q37.29 34.71 48 45Q38.71 33.29 29 26ZM70 15Q59.26 23.33 52 35Q60.74 24.67 70 15ZM12 86Q36.24 73.38 58 78Q35.76 70.62 12 86ZM50 90Q72.33 83.15 92 78Q71.67 80.85 50 90Z" fill="#000"/></g></g></mask>
+</defs>
+<g filter="url(#card)"><g mask="url(#shape)"><path d="M0 0h100v100H0z" fill="#f1ede2"/></g></g>
+<g mask="url(#line)"><g filter="url(#blots)"><path d="M0 0h100v100H0z" fill="url(#ramp)"/></g></g>
+</svg>

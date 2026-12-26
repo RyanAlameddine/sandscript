@@ -244,5 +244,7 @@ const ICONS = {
   }]
 }
 
-for (const [id, [side, seed, parts]] of Object.entries(ICONS)) writeFileSync(join(here, `${id}.svg`), svg(side, seed, parts))
-console.log('wrote', Object.keys(ICONS).length)
+// Redrawn since: these icons now come from options/build.mjs.
+const REDRAWN = ['ladyjessica', 'chani', 'shadoutmapes', 'muaddib', 'ghola', 'wormrider', 'margotfenring', 'scytale', 'piterdevries', 'feydrautha', 'smuggler', 'beastrabban', 'kwisatzhaderach', 'thufirhawat', 'shaihulud', 'truthsayer', 'lietkynes', 'heraldofthechange', 'shaddamiv', 'reverendmother', 'martyr', 'spiceaddict', 'dryueh', 'guildnavigator', 'baronharkonnen']
+for (const [id, [side, seed, parts]] of Object.entries(ICONS)) if (!REDRAWN.includes(id)) writeFileSync(join(here, `${id}.svg`), svg(side, seed, parts))
+console.log('wrote', Object.keys(ICONS).length - REDRAWN.length)

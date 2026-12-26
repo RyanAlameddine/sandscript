@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<defs>
+<linearGradient id="ramp" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="82"><stop offset="0" stop-color="#12a0c8"/><stop offset="0.3" stop-color="#0a86bb"/><stop offset="0.7" stop-color="#0670ae"/><stop offset="1" stop-color="#0660a4"/></linearGradient>
+<filter id="wear" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="82" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale=".55" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="blots" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".075" numOctaves="5" seed="93" result="n"/>
+<feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -5.1" result="a"/><feFlood flood-color="#00499a" flood-opacity=".6"/><feComposite in2="a" operator="in" result="dark"/>
+<feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 -5.4" result="b"/><feFlood flood-color="#4fc0de" flood-opacity=".4"/><feComposite in2="b" operator="in" result="pale"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="pale"/><feMergeNode in="dark"/></feMerge>
+</filter>
+<filter id="card" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="82" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale=".55" xChannelSelector="R" yChannelSelector="G" result="art"/>
+<feMorphology in="art" operator="dilate" radius=".55" result="fat"/><feGaussianBlur in="fat" stdDeviation=".18" result="soft"/>
+<feFlood flood-color="#fbfaf5"/><feComposite in2="soft" operator="in" result="rim"/>
+<feTurbulence type="fractalNoise" baseFrequency=".1" numOctaves="4" seed="85" result="n"/><feColorMatrix in="n" values="0 0 0 0 .84 0 0 0 0 .82 0 0 0 0 .76 0 0 2.6 0 -1.35" result="s"/><feComposite in="s" in2="art" operator="in" result="stain"/>
+<feGaussianBlur in="fat" stdDeviation=".9"/><feOffset dx=".5" dy=".8"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .08 0 0 0 .42 0" result="shadow"/>
+<feMerge><feMergeNode in="shadow"/><feMergeNode in="rim"/><feMergeNode in="art"/><feMergeNode in="stain"/></feMerge>
+</filter>
+<mask id="shape" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><g transform="translate(17 17) scale(0.66)" stroke-linejoin="round" stroke-linecap="round"><path d="M4 50C8 24 28 8 50 8 72 8 92 24 96 50 89 43 80 43 73 50 66 43 57 43 50 50 43 43 34 43 27 50 20 43 11 43 4 50Z" fill="#fff" fill-rule="evenodd"/><path d="M48.3 2H51.7V86H48.3Z" fill="#fff" fill-rule="evenodd"/><path d="M48.3 84C48.3 98 66 98 66 86L62.6 86C62.6 93.5 51.7 93.5 51.7 84Z" fill="#fff" fill-rule="evenodd"/><path d="M50 9Q32.87 21.35 27 49Q35.13 22.65 50 9ZM50 9Q64.87 22.65 73 49Q67.13 21.35 50 9ZM50 9Q19.35 17.24 5 48Q20.65 18.76 50 9ZM50 9Q79.35 18.76 95 48Q80.65 17.24 50 9Z" fill="#fff"/></g></mask>
+<mask id="line" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><g filter="url(#wear)"><g transform="translate(17 17) scale(0.66)" stroke-linejoin="round" stroke-linecap="round"><path d="M4 50C8 24 28 8 50 8 72 8 92 24 96 50 89 43 80 43 73 50 66 43 57 43 50 50 43 43 34 43 27 50 20 43 11 43 4 50Z" fill="#fff" fill-rule="evenodd"/><path d="M48.3 2H51.7V86H48.3Z" fill="#fff" fill-rule="evenodd"/><path d="M48.3 84C48.3 98 66 98 66 86L62.6 86C62.6 93.5 51.7 93.5 51.7 84Z" fill="#fff" fill-rule="evenodd"/><path d="M50 9Q32.87 21.35 27 49Q35.13 22.65 50 9ZM50 9Q64.87 22.65 73 49Q67.13 21.35 50 9ZM50 9Q19.35 17.24 5 48Q20.65 18.76 50 9ZM50 9Q79.35 18.76 95 48Q80.65 17.24 50 9Z" fill="#000"/></g></g></mask>
+</defs>
+<g filter="url(#card)"><g mask="url(#shape)"><path d="M0 0h100v100H0z" fill="#f1ede2"/></g></g>
+<g mask="url(#line)"><g filter="url(#blots)"><path d="M0 0h100v100H0z" fill="url(#ramp)"/></g></g>
+</svg>

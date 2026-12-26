@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<defs>
+<filter id="ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="4" seed="17" result="blot"/>
+<feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.75" result="darkMask"/>
+<feFlood flood-color="#0b4a94" flood-opacity=".85"/><feComposite in2="darkMask" operator="in" result="dark"/>
+<feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -4 0 0 1.6" result="lightMask"/>
+<feFlood flood-color="#5cc3f2" flood-opacity=".75"/><feComposite in2="lightMask" operator="in" result="light"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="3" seed="11" result="grain"/>
+<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 5 0 -2.9" result="pitMask"/>
+<feFlood flood-color="#0b4a94" flood-opacity=".55"/><feComposite in2="pitMask" operator="in" result="pits"/>
+<feMerge result="marks"><feMergeNode in="light"/><feMergeNode in="dark"/><feMergeNode in="pits"/></feMerge>
+<feComposite in="marks" in2="SourceAlpha" operator="in" result="clipped"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="clipped"/></feMerge>
+</filter>
+<filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="8" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 .62  0 0 0 0 .55  0 0 0 0 .44  0 0 3 0 -1.5" result="stain"/>
+<feComposite in="stain" in2="SourceAlpha" operator="in" result="clipped"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="clipped"/></feMerge>
+</filter>
+<filter id="rim" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="6" result="edge"/>
+<feDisplacementMap in="SourceGraphic" in2="edge" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="art"/>
+<feMorphology in="art" operator="dilate" radius="1.3" result="fat"/>
+<feFlood flood-color="#f5eedd"/><feComposite in2="fat" operator="in" result="rimFill"/>
+<feGaussianBlur in="fat" stdDeviation="1.2"/><feOffset dy="1"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .45 0" result="shadow"/>
+<feMerge><feMergeNode in="shadow"/><feMergeNode in="rimFill"/><feMergeNode in="art"/></feMerge>
+</filter>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path d="M0 0h100v100H0z" fill="#fff"/><path d="M15 54C28 39 72 39 85 54 72 69 28 69 15 54Z" fill="#000"/></mask>
+</defs>
+<g filter="url(#rim)">
+<g filter="url(#paper)"><path d="M15 54C28 39 72 39 85 54 72 69 28 69 15 54Z" fill="#f5eedd"/></g>
+<g filter="url(#ink)"><g mask="url(#m)"><path d="M4 54C22 30 78 30 96 54 78 78 22 78 4 54Z" fill="#1a82d0" fill-rule="evenodd"/><path d="M20.91 40.66L6.12 30.03L23.06 36.73ZM27.41 31.34L22.5 22.25L30.79 28.41ZM36.75 24.87L32.53 7.15L40.94 23.31ZM47.76 22.08L50 12L52.24 22.08ZM59.06 23.31L67.47 7.15L63.25 24.87ZM69.21 28.41L77.5 22.25L72.59 31.34ZM76.94 36.73L93.88 30.03L79.09 40.66Z" fill="#1a82d0" fill-rule="evenodd"/></g><path d="M36.5 54a13.5 13.5 0 1 0 27 0a13.5 13.5 0 1 0 -27 0Z" fill="#1a82d0"/></g>
+<g filter="url(#paper)"><path d="M42 50Q44.93 47.3 49 45Q43.07 44.7 42 50Z" fill="#f5eedd"/></g>
+</g>
+</svg>
