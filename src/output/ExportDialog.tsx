@@ -7,12 +7,8 @@ import { Button, Dialog, Field, Segmented } from '../ui'
 import { buildDocument, printDocument, type DocumentKind } from './documents'
 import { downloadIconPack, downloadOfficialPdf, downloadSheetPng, fileBase, localIcons, scriptJsonText, type IconChoice } from './export-files'
 import './export.css'
-import type { OfficialKind } from './official'
 import { createShareLink } from './share'
 
-const OFFICIAL: { kind: OfficialKind; label: string; title: string }[] = [
-  { kind: 'sheet', label: 'Script sheet', title: '' }, { kind: 'night', label: 'Night order', title: ' night order' }
-]
 const PRINTS: { kind: DocumentKind; label: string; title: string }[] = [
   { kind: 'almanac', label: 'Almanac', title: ' almanac' }, { kind: 'tokens', label: 'Tokens', title: ' tokens' }
 ]
@@ -95,19 +91,17 @@ export const ExportDialog = (): ReactNode => {
           </div>
         </section>
 
-        <Part title="Print or PDF" about="The script sheet and night order download as official PDFs. For the rest, choose “Save as PDF” in the print dialog.">
+        <Part title="Print or PDF" about="The script PDF is the official one, with the player, Storyteller and night sheets. For the rest, choose “Save as PDF” in the print dialog.">
           <Segmented label="Paper size" options={[{ id: 'A4', label: 'A4' }, { id: 'Letter', label: 'Letter' }]} value={pageSize} onChange={(v) => setSettings({ pageSize: v })} />
           <div className="export-actions export-actions--print">
-            {OFFICIAL.map((p) => (
-              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => downloadOfficialPdf(doc, p.kind, pageSize, name + p.title), "Couldn't save the PDF.")}>{label(p.kind, p.label)}</Button>
-            ))}
+            <Button disabled={!!busy} onClick={() => void run('pdf', () => downloadOfficialPdf(doc, pageSize), "Couldn't save the PDF.")}>{label('pdf', 'Script PDF')}</Button>
             {PRINTS.filter((p) => p.kind !== 'almanac' || hasHomebrew).map((p) => (
               <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => printDocument(buildDocument(doc, p.kind, { pageSize, style }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
             ))}
           </div>
         </Part>
-        <Part title="Picture" about="The script sheet as a PNG, for chats and posts.">
-          <Button disabled={!!busy} onClick={() => void run('png', () => downloadSheetPng(doc, pageSize), "Couldn't make the picture.")}>{label('png', 'Download PNG')}</Button>
+        <Part title="Picture" about="Every script sheet as a PNG, for chats and posts.">
+          <Button disabled={!!busy} onClick={() => void run('png', () => downloadSheetPng(doc, pageSize), "Couldn't make the picture.")}>{label('png', 'Download PNGs')}</Button>
         </Part>
         <Part title="Share link" about={<>Opens a copy in Sandscript. Nothing is uploaded.{link.warnings.map((w) => <span key={w} className="export-warning">{w}</span>)}</>}>
           <Button disabled={!!busy} onClick={() => void run('link', async () => {

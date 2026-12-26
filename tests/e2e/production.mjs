@@ -36,7 +36,7 @@ try {
   await page.getByRole('button', { name: 'Night order', exact: true }).click(); await shot('3-night')
   await page.getByRole('button', { name: 'Sheet', exact: true }).click()
   await page.waitForTimeout(800); await shot('4-sheet')
-  await page.waitForFunction(() => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.typst-page').length === 2, null, { timeout: 30_000 })
+  await page.waitForFunction(() => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.typst-page').length === 1, null, { timeout: 30_000 })
   await page.waitForTimeout(300); await shot('4-sheet')
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save PDF' }).click()])
   assert.equal(pdf.suggestedFilename(), 'Desert Test.pdf')

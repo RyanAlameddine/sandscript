@@ -52,18 +52,21 @@ const savePdf = async () => {
   assert.match(pdf, /^%PDF-/)
   return { name: file.suggestedFilename(), pages: (pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length, size: /\/MediaBox\s*\[([^\]]+)\]/.exec(pdf)?.[1].trim().split(/\s+/).slice(2).map((n) => Math.round(Number(n))) }
 }
-await check('the player and night sheets are the official ones, made here', async () => {
+await check('each sheet has its own page, and the PDF has them all, made here', async () => {
   const outside = []
   const listen = (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).host !== new URL(page.url()).host) outside.push(r.url()) }
   context.on('request', listen)
   await load(EXTRAS, 'sheet')
-  await pagesShown(2)
+  await pagesShown(1)
   await shotIfAsked('official')
-  assert.deepEqual(await savePdf(), { name: 'The Spice Must Flow.pdf', pages: 2, size: [595, 842] })
+  assert.deepEqual(await savePdf(), { name: 'The Spice Must Flow.pdf', pages: 4, size: [595, 842] })
+  await pick(/^Storyteller sheet/)
+  await pagesShown(1)
+  await shotIfAsked('storyteller')
   await page.getByRole('button', { name: 'Letter', exact: true }).click()
   await pick(/^Night sheet/)
   await pagesShown(2)
-  assert.deepEqual(await savePdf(), { name: 'The Spice Must Flow night sheet.pdf', pages: 2, size: [612, 792] })
+  assert.deepEqual(await savePdf(), { name: 'The Spice Must Flow.pdf', pages: 4, size: [612, 792] })
   await page.getByRole('button', { name: 'A4', exact: true }).click()
   await pick(/^Player sheet/)
   context.off('request', listen)
@@ -73,8 +76,8 @@ await check('the player and night sheets are the official ones, made here', asyn
 await check('text and pictures the layouts would choke on still make a PDF', async () => {
   const c = { ...FULL.customs.sandrider, ability: 'Pay $5 @ dusk_ `now` <soon> \\ #1 [+1 Outsider]', firstNightReminder: 'Show #3 & $2 @once.', firstNight: 5, art: { kind: 'image', dataUrl: 'data:image/png;base64,bm90IGEgcGljdHVyZQ==' } }
   await load({ ...FULL, customs: { ...FULL.customs, sandrider: c } }, 'sheet')
-  await pagesShown(2)
-  assert.equal((await savePdf()).pages, 2)
+  await pagesShown(1)
+  assert.equal((await savePdf()).pages, 4)
 })
 
 await check('uploaded pictures get the border official icons have', async () => {

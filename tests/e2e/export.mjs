@@ -124,14 +124,14 @@ try {
     await shot('manual-link')
     await page.evaluate(() => { navigator.clipboard.writeText = window.realWrite })
   })
-  await check('official PDFs and the sheet picture', async () => {
-    const sheet = await downloadFrom('Script sheet')
-    assert.equal(sheet.name, 'Spice harvest.pdf')
-    const night = await downloadFrom('Night order')
-    assert.equal(night.name, 'Spice harvest night order.pdf')
-    for (const file of [sheet, night]) assert.equal(Buffer.from(file.bytes).subarray(0, 5).toString(), '%PDF-')
-    const files = unzipSync((await downloadFrom('Download PNG')).bytes)
-    assert.deepEqual(Object.keys(files), ['Spice harvest 1.png', 'Spice harvest 2.png'])
+  await check('official PDF and the sheet pictures', async () => {
+    const pdf = await downloadFrom('Script PDF')
+    assert.equal(pdf.name, 'Spice harvest.pdf')
+    const text = Buffer.from(pdf.bytes).toString('latin1')
+    assert.match(text, /^%PDF-/)
+    assert.equal(text.match(/\/Type\s*\/Page\b(?!s)/g).length, 4)
+    const files = unzipSync((await downloadFrom('Download PNGs')).bytes)
+    assert.deepEqual(Object.keys(files), [1, 2, 3, 4].map((n) => `Spice harvest ${n}.png`))
   })
   await check('print buttons run without an error', async () => {
     for (const name of ['Almanac', 'Tokens']) {

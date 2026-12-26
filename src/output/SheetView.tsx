@@ -16,11 +16,13 @@ import './sheet.css'
 
 type Page = OfficialKind | DocumentKind
 const KINDS: { id: Page; label: string; about: string }[] = [
-  { id: 'sheet', label: 'Player sheet', about: 'Every character and ability, for your players' },
+  { id: 'player', label: 'Player sheet', about: 'Every character and ability, for your players' },
+  { id: 'storyteller', label: 'Storyteller sheet', about: 'Jinxes, special rules and the night order at a glance' },
   { id: 'night', label: 'Night sheet', about: 'Who wakes when, for the Storyteller' },
   { id: 'almanac', label: DOCUMENT_NAMES.almanac, about: 'Your homebrew characters, explained' },
   { id: 'tokens', label: DOCUMENT_NAMES.tokens, about: 'Character and reminder tokens to cut out' }
 ]
+const isOfficial = (kind: Page): kind is OfficialKind => kind === 'player' || kind === 'storyteller' || kind === 'night'
 const STYLES: { id: PaperStyle; label: string }[] = [{ id: 'desert', label: 'Desert' }, { id: 'parchment', label: 'Parchment' }, { id: 'plain', label: 'Plain' }]
 const SIZES: { id: PageSize; label: string }[] = [{ id: 'A4', label: 'A4' }, { id: 'Letter', label: 'Letter' }]
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3]
@@ -30,7 +32,7 @@ const PAGE_GAP = 24
 const REBUILD_DELAY = 180
 
 /** Kept while other views are open. */
-const remembered: { kind: Page; zoom: number | null } = { kind: 'sheet', zoom: null }
+const remembered: { kind: Page; zoom: number | null } = { kind: 'player', zoom: null }
 
 /** The markup each page on show was made from; the live page may differ once pictures are mended. */
 const sources = new WeakMap<Element, string>()
@@ -130,7 +132,7 @@ export const SheetView = (): ReactNode => {
     const timer = setTimeout(() => setSettled(doc), REBUILD_DELAY)
     return () => clearTimeout(timer)
   }, [doc])
-  const official = kind === 'sheet' || kind === 'night' ? kind : null
+  const official = isOfficial(kind) ? kind : null
   const [made, setMade] = useState<(Partial<OfficialPages> & { kind: OfficialKind; pageSize: PageSize; error?: string }) | null>(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -145,14 +147,14 @@ export const SheetView = (): ReactNode => {
   const pages = countPages(html)
 
   const name = doc.meta.name.trim() || 'Untitled script'
-  const fileName = kind === 'sheet' ? name : `${name} ${kind === 'night' ? 'night sheet' : kind}`
+  const fileName = kind === 'player' ? name : `${name} ${official ? `${kind} sheet` : kind}`
   const run = async (what: 'print' | 'picture', work: () => Promise<void>): Promise<void> => {
     setBusy(what)
     try { await work() } catch (e) { toast({ tone: 'error', message: e instanceof Error ? e.message : String(e) }) } finally { setBusy(null) }
   }
   const fresh = async (): Promise<string> => (official ? (await officialPages(doc, official, pageSize)).html : buildDocument(doc, kind as DocumentKind, { pageSize, style }))
   const print = (): Promise<void> => run('print', async () => {
-    if (official) await downloadOfficialPdf(doc, official, pageSize, fileName)
+    if (official) await downloadOfficialPdf(doc, pageSize)
     else await printDocument(await fresh(), fileName)
   })
   const save = (): Promise<void> => run('picture', async () => {
@@ -167,7 +169,7 @@ export const SheetView = (): ReactNode => {
   }
 
   if (empty) {
-    return <div className="sheet sheet--empty"><Empty title="Nothing to print yet"><p>Add some characters and this page shows your player sheet, night sheet, almanac and tokens, ready for the printer.</p><Button variant="primary" onClick={() => setView('build')}>Add characters</Button></Empty></div>
+    return <div className="sheet sheet--empty"><Empty title="Nothing to print yet"><p>Add some characters and this page shows your player, Storyteller and night sheets, almanac and tokens, ready for the printer.</p><Button variant="primary" onClick={() => setView('build')}>Add characters</Button></Empty></div>
   }
   return (
     <div className="sheet">
@@ -182,6 +184,7 @@ export const SheetView = (): ReactNode => {
         <div className="sheet__actions">
           <Button variant="primary" disabled={!!busy || noHomebrew} onClick={() => void print()}>{official ? <Download size={16} /> : <Printer size={16} />}{busy === 'print' ? 'Preparing…' : official ? 'Save PDF' : 'Print or save as PDF'}</Button>
           <Button disabled={!!busy || noHomebrew} onClick={() => void save()}><ImageDown size={16} />{busy === 'picture' ? 'Drawing the pages…' : pages > 1 ? 'Save as pictures' : 'Save as picture'}</Button>
+          {official && <p>The PDF has the player, Storyteller and night sheets.</p>}
           {kind === 'tokens' && <p>Print at 100% so the tokens come out at 45 and 25 mm.</p>}
         </div>
       </aside>
