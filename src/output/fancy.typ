@@ -13,9 +13,14 @@
 // This matches fancy-art.ts, which draws the background.
 #let sidebar = 14mm
 
-#let left-edge = sidebar + 4mm
+// Measured from the printed Trouble Brewing and Sects & Violets sheets, as are the sizes below.
+#let left-edge = 23mm
 #let right-edge = 6mm
-#let gutter = 3mm
+#let gutter = 5.2mm
+#let body-size = 7.9pt
+// From the start of an icon to its text, in ems.
+#let icon-width = 5
+#let icon-gap = 2.2
 
 #let bold-serif(body, fill, size) = text(font: serif, size: size, fill: fill, stroke: 0.03em + fill, tracking: 0.01em, body)
 
@@ -70,15 +75,15 @@
   let jinxes = if own != none { data.parseJinxes(data.rawJinxes + ((id: data.identifier(id), jinx: own),)) } else { data.jinxes }
   let partners = ctx.filter(j => data.identifier(j) in jinxes.at(data.identifier(id), default: (:)))
   block(width: width, inset: (y: 0.2em), grid(
-    columns: (4.5em, 1fr),
-    column-gutter: 0.75em,
+    columns: (icon-width * 1em, 1fr),
+    column-gutter: icon-gap * 1em,
     align: horizon,
-    box(width: 4.5em, height: 3.5em, align(center + horizon, scale(data.cimage(id, height: 4.4em), 138%))),
+    box(width: icon-width * 1em, height: 4.3em, align(center + horizon, context scale(data.cimage(id, height: 4.4em), if text.size < 7.4pt { 160% } else { 192% }))),
     {
-      box(bold-serif(data.name(id), data.nameColor(id).darken(14%), 1.2em))
+      box(bold-serif(data.name(id), data.nameColor(id).darken(14%), 1.3em))
       for j in partners { box(inset: (left: 0.4em), baseline: 0.15em, width: 1.5em, height: 0.8em, align(center + horizon, scale(data.cimage(j, height: 1em), 190%))) }
-      v(0.42em, weak: false)
-      if lines != none { lines.map(data.boldOMod).join(linebreak()) } else if balance { context balanced(width - 5.25em, data.boldOMod(data.ability(id))) } else { data.boldOMod(data.ability(id)) }
+      v(0.5em, weak: false)
+      if lines != none { lines.map(data.boldOMod).join(linebreak()) } else if balance { context balanced(width - (icon-width + icon-gap) * 1em, data.boldOMod(data.ability(id))) } else { data.boldOMod(data.ability(id)) }
     },
   ))
 }
@@ -87,7 +92,7 @@
 #let title(name, width) = {
   let set-title(size, fill) = text(font: "LHF Unlovable", size: size, fill: fill, number-type: "lining", spacing: 65%, top-edge: "bounds", bottom-edge: "bounds", name)
   let natural = measure(set-title(32pt, black)).width
-  let size = calc.max(18pt, calc.min(32pt, 32pt * (width / natural)))
+  let size = calc.max(18pt, calc.min(35pt, 32pt * (width / natural)))
   let wide = calc.min(width, natural * (size / 32pt) + 1pt)
   let layer(fill) = block(width: wide, align(center, par(leading: 0.2em, set-title(size, fill))))
   block(width: wide, {
@@ -106,17 +111,17 @@
   )),
 )
 
-// Which characters go left and right: an odd one goes wherever the columns come out shorter.
+// Which characters go left and right: an odd one goes left, as in print, unless the columns come out much shorter with it on the right.
 #let split(chars, height) = {
   let half = calc.quo(chars.len(), 2)
   let sum(cs) = cs.map(height).sum(default: 0pt)
   let ways = (half + calc.rem(chars.len(), 2), half).dedup()
-  ways.map(n => (sides: (chars.slice(0, n), chars.slice(n)), height: calc.max(sum(chars.slice(0, n)), sum(chars.slice(n))))).sorted(key: w => w.height).first()
+  ways.map(n => (sides: (chars.slice(0, n), chars.slice(n)), height: calc.max(sum(chars.slice(0, n)), sum(chars.slice(n))))).sorted(key: w => w.height * if w.sides.first().len() > half { 0.88 } else { 1 }).first()
 }
 
 #let pageLayout(scriptName, scriptAuthor, characters, townsfolk, outsiders, minions, demons) = {
   set page(margin: 0pt, footer: none, background: image("/backgrounds/fancy-player.jpg", width: 100%, height: 100%, fit: "stretch"))
-  set par(leading: 0.46em, spacing: 0pt)
+  set par(leading: 0.63em, spacing: 0pt)
   set text(font: bodyFont, fill: rgb("#1d130c"))
 
   layout(size => {
@@ -127,7 +132,7 @@
     let teams = (("townsfolk", townsfolk), ("outsider", outsiders), ("minion", minions), ("demon", demons)).filter(t => t.at(1).len() > 0)
 
     // The emblem and the title stand together in the middle of the whole page, binding included, as on the printed sheets, with the small print under the title.
-    let crest = if characters.len() > 26 { 15mm } else { 18mm }
+    let crest = if characters.len() > 26 { 15mm } else { 17mm }
     let crest-width = crest * 44 / 28
     let words = align(center, {
       title(scriptName, paper - crest-width - 20mm)
@@ -145,33 +150,35 @@
     place(dx: head-left, dy: head-top + (head-height - crest) / 2, image("/backgrounds/fancy-emblem.svg", height: crest))
     place(dx: head-left + crest-width, dy: head-top + (head-height - words-size.height) / 2, block(width: words-size.width, words))
 
-    // Scrollwork to either side, where the title leaves room for it.
+    // Scrollwork to either side, where the title leaves room for it. Its tips are even about the paper; the emblem hides the inner end of the left one.
+    let half = paper / 2
     let head-right = head-left + head-width
-    let scroll(room) = calc.min(36mm, room - 9mm)
-    let (before, after) = (scroll(head-left - sidebar), scroll(size.width - head-right))
-    if calc.min(before, after) > 14mm {
-      let pen(width) = image("/backgrounds/fancy-flourish.svg", width: width)
-      let level(width) = head-top + (head-height - words-size.height) / 2 + 5.5mm - width / 6
-      place(dx: head-left - before - 1mm, dy: level(before), pen(before))
-      place(dx: head-right + 1mm, dy: level(after), scale(x: -100%, pen(after)))
+    let tip = half * 0.85
+    let scroll = calc.min(42mm, sidebar + half + tip - head-right - 1mm)
+    let shown = head-left - 1mm - (sidebar + half - tip)
+    if calc.min(scroll, shown) > 14mm {
+      let pen = image("/backgrounds/fancy-flourish.svg", width: scroll)
+      let level = head-top + (head-height - words-size.height) / 2 + 5.8mm - scroll / 6
+      place(dx: sidebar + half - tip, dy: level, block(width: calc.min(scroll, shown), clip: true, pen))
+      place(dx: sidebar + half + tip - scroll, dy: level, scale(x: -100%, pen))
     }
 
-    let gap = 1.4mm
+    let gap = 0.8mm
     let parts = (:)
     for (team, chars) in teams { for id in chars { parts.insert(data.identifier(id), phrases(id)) } }
-    let lines(id, pt, loose) = phrased(parts.at(data.identifier(id)), column / pt - 5.3, loose)
+    let lines(id, pt, loose) = phrased(parts.at(data.identifier(id)), column / pt - icon-width - icon-gap - 0.05, loose)
     let plan(pt, loose) = teams.map(((team, chars)) => (
       team: team,
       rows: calc.ceil(chars.len() / 2),
       ..split(chars, id => measure(text(size: pt, entry(characters, id, column, lines: lines(id, pt, loose)))).height),
     ))
     let need(p) = p.map(t => t.height + gap * 2).sum(default: 0pt)
-    let top = head-top + head-height + 1.5mm
+    let top = head-top + head-height + 0.5mm
     // The foot keeps room for the sprays and the seal.
     let room = size.height - 18mm - top
 
     // The largest text that fits the page, with airy line breaks if that costs no size.
-    let (low, high) = (4pt, 8.9pt)
+    let (low, high) = (4pt, body-size)
     let loose = true
     let best = plan(high, loose)
     if need(best) > room { loose = false; best = plan(high, loose) }
@@ -184,17 +191,19 @@
     } else { low = high }
     set text(size: low)
 
-    let half = paper / 2
-    let spray = 17mm
-    place(dx: sidebar + half - 26mm, dy: size.height - 36mm, image("/backgrounds/fancy-seal.svg", height: 36mm))
-    place(dx: sidebar + half - 12.5mm - spray * 66 / 26, dy: size.height - spray, image("/backgrounds/fancy-left.svg", height: spray))
-    place(dx: sidebar + half + 12.5mm, dy: size.height - spray, image("/backgrounds/fancy-right.svg", height: spray))
-
+    // A last team with a single row sits high, as the Imp does, and the sprays grow into the space under it.
     let spare = calc.max(0pt, room - need(best))
-    let shares = best.map(t => t.rows + 0.35).sum(default: 1)
+    let below = if best.last().rows == 1 { calc.min(spare * 0.7, best.last().height) } else { 0pt }
+    let spare = spare - below
+    let spray = if below > 6mm { 22mm } else { 19mm }
+    place(dx: sidebar + half - 26mm, dy: size.height - 36mm, image("/backgrounds/fancy-seal.svg", height: 36mm))
+    place(dx: sidebar + half - 14mm - spray * 66 / 26, dy: size.height - spray, image("/backgrounds/fancy-left.svg", height: spray))
+    place(dx: sidebar + half + 14mm, dy: size.height - spray, image("/backgrounds/fancy-right.svg", height: spray))
+
+    let shares = best.map(t => t.rows + 1.5).sum(default: 1)
     let y = top
     for (i, t) in best.enumerate() {
-      let tall = t.height + gap * 2 + spare * ((t.rows + 0.35) / shares)
+      let tall = t.height + gap * 2 + spare * ((t.rows + 1.5) / shares)
       if i > 0 {
         place(dx: 0mm, dy: y, line(length: sidebar, stroke: 0.5pt + rgb(theme.spine).transparentize(45%)))
         place(dx: sidebar, dy: y, line(length: paper - 3mm, stroke: 0.55pt + ink.transparentize(45%)))
@@ -202,8 +211,8 @@
       }
       let name = upper(data.translations.keyword.at(t.team, default: "|" + t.team).split("|").last())
       let letters = name.clusters()
-      let pt = calc.min(12.5pt, (tall - 4mm) / (letters.len() * 1.06))
-      place(dx: 0mm, dy: y, block(width: sidebar - 1mm, height: tall, align(center + horizon, grid(row-gutter: 0.36 * pt, align: center, ..letters.map(l => text(font: caps, size: pt, fill: rgb(theme.spine), top-edge: "cap-height", bottom-edge: "baseline", l))))))
+      let pt = calc.min(10.8pt, (tall - 4mm) / (letters.len() * 1.06))
+      place(dx: 0mm, dy: y, block(width: sidebar - 3.2mm, height: tall, align(center + horizon, grid(row-gutter: 0.36 * pt, align: center, ..letters.map(l => text(font: caps, size: pt, fill: rgb(theme.spine), top-edge: "cap-height", bottom-edge: "baseline", l))))))
       // Each column spreads its own characters over the team's space.
       for (side, chars) in t.sides.enumerate() {
         if chars.len() == 0 { continue }
