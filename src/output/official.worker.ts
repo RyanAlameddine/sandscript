@@ -7,7 +7,13 @@ import { createTypstRenderer, type TypstRenderer } from '@myriaddreamin/typst.ts
 import jinxes from '@official/resources/data/jinxes.json?raw'
 import nightsheet from '@official/resources/data/nightsheet.json?raw'
 import roles from '@official/resources/data/roles.json?raw'
-import { TOOL_FONTS, TOOL_ICONS } from './official-files'
+import type { PageSize } from '@shared/types'
+import { drawFancy } from './fancy-art'
+import { flourish, seal } from './fancy-flourish'
+import { CORNERS } from './fancy-foliage'
+import { FANCY_THEMES } from './fancy-themes'
+import fancy from './fancy.typ?raw'
+import { TOOL_FONTS, TOOL_ICONS, TOOL_PAPER } from './official-files'
 
 export interface OfficialJob {
   /** Address of the site's folder. */
@@ -18,6 +24,8 @@ export interface OfficialJob {
   icons: [path: string, file: string][]
   /** Homebrew icons by character id. */
   pictures: [id: string, bytes: Uint8Array][]
+  /** The fancy backgrounds the pages need. */
+  fancy?: { size: PageSize; look: keyof typeof FANCY_THEMES; pages: ('player' | 'paper')[] }
 }
 export type OfficialReply = { id: number } & ({ pdf: Uint8Array; svg: string } | { error: string })
 
@@ -59,6 +67,7 @@ const start = async (base: string): Promise<Engine> => {
   for (const font of fonts) await builder.addFontData(font)
   await builder.build(async (resolver) => compiler.setFonts(resolver))
   for (const [name, source] of files) compiler.addSource(`/${name}`, source)
+  compiler.addSource('/themes/fancy-sandscript.typ', fancy)
   for (const [name, icon] of icons) compiler.mapShadow(`/icons/${name}.webp`, icon)
   compiler.mapShadow('/data/roles.json', json(roles))
   compiler.mapShadow('/data/jinxes.json', json(jinxes))
@@ -79,6 +88,16 @@ const compile = async ({ compiler }: Engine, script: OfficialJob['script'], form
   return result
 }
 
+const drawn = new Map<string, Promise<Uint8Array>>()
+/** Drawn once for each look and page size. */
+const background = (base: string, page: 'player' | 'paper', { size, look }: NonNullable<OfficialJob['fancy']>): Promise<Uint8Array> => {
+  const key = page + size + look
+  const made = drawn.get(key) ?? get(`${base}official/${TOOL_PAPER}`).then((r) => r.blob()).catch(() => null).then((parchment) => drawFancy(page, size, FANCY_THEMES[look], parchment))
+  drawn.set(key, made)
+  made.catch(() => drawn.delete(key))
+  return made
+}
+
 let engine: Promise<Engine> | undefined
 const work = async (job: OfficialJob): Promise<{ pdf: Uint8Array; svg: string }> => {
   engine ??= start(job.base)
@@ -86,6 +105,11 @@ const work = async (job: OfficialJob): Promise<{ pdf: Uint8Array; svg: string }>
   const { compiler, renderer, loaded } = ready
   await Promise.all(job.icons.filter(([path]) => !loaded.has(path)).map(async ([path, file]) => { compiler.mapShadow(path, await bytes(job.base + file)); loaded.add(path) }))
   for (const [id, picture] of job.pictures) compiler.mapShadow(`/external-images/${id}`, picture)
+  await Promise.all((job.fancy?.pages ?? []).map(async (page) => compiler.mapShadow(`/backgrounds/fancy-${page}.jpg`, await background(job.base, page, job.fancy!))))
+  if (job.fancy) {
+    const theme = FANCY_THEMES[job.fancy.look]
+    for (const [name, drawing] of Object.entries({ ...CORNERS[theme.art](), flourish: flourish(theme.ink), seal: seal(theme.ink) })) compiler.mapShadow(`/backgrounds/fancy-${name}.svg`, json(drawing))
+  }
   compiler.mapShadow('/options.json', json(job.options))
   let { script } = job
   let artifact: Uint8Array

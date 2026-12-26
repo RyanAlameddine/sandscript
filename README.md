@@ -6,6 +6,8 @@ Mix official characters with your own, set the night order, then print it or exp
 
 Everything runs in the browser, and scripts are kept on your device. The player sheet and night sheet are the official ones: Sandscript runs the [official Script Tool](https://script.bloodontheclocktower.com/)'s own page layouts itself (`src/output/official.ts`). Each build copies those layouts and their fonts from the tool; they aren't in this repository.
 
+The player, Storyteller and night sheets come in three looks. Classic is the Script Tool's own layout. Fancy (after Trouble Brewing) and Dune are ours, modelled on the printed sheets in the box. They share one layout, `src/output/fancy.typ`. `fancy-art.ts` beside it draws the binding and stains over the Script Tool's parchment, `fancy-flourish.ts` the scrollwork and seal, `fancy-brewing.ts` and `fancy-arrakis.ts` each look's own drawings, and `fancy-themes.ts` holds each look's colours: add an entry there for another look.
+
 ## Run it
 
 ```
@@ -16,7 +18,7 @@ npm run dev
 
 `npm run build` writes the static site to `dist/`. Pushing to `main` tests the app and publishes it to https://ryanalameddine.github.io/sandscript/.
 
-Each push also turns every `.sandscript` file in `examples/` into its official PDF (A4: player sheet, Storyteller sheet and night sheets), at `https://ryanalameddine.github.io/sandscript/examples/<file name>.pdf`. To make them locally, run `npm run build`, then `npm run examples`; they land in `dist/examples/`.
+Each push also turns every `.sandscript` file in `examples/` into a PDF (A4: player sheet, Storyteller sheet and night sheets; Classic, unless `scripts/example-pdfs.mjs` lists another look for it), at `https://ryanalameddine.github.io/sandscript/examples/<file name>.pdf`. To make them locally, run `npm run build`, then `npm run examples`; they land in `dist/examples/`.
 
 ## Files
 

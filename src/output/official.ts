@@ -2,6 +2,7 @@
  * The official player, Storyteller and night sheets, made in the browser with the official Script Tool's own layouts, fonts and engine,
  * so the PDF is the same one the tool makes. Nothing is sent anywhere.
  */
+import { FANCY_THEMES } from './fancy-themes'
 import type { CustomCharacter, PageSize, ScriptDoc } from '@shared/types'
 import { strToU8 } from 'fflate'
 import { TEAM_INK, rasterize } from '../lib/art'
@@ -14,15 +15,17 @@ import type { OfficialJob, OfficialReply } from './official.worker'
 
 /** `all` is every sheet in one file, as the tool makes it. */
 export type OfficialKind = 'player' | 'storyteller' | 'night' | 'all'
+/** `classic` is exactly the tool's; the others are ours, after the printed sheets in the box. */
+export type SheetLook = 'classic' | keyof typeof FANCY_THEMES
 export interface OfficialPages { pdf: Uint8Array; /** The same pages, for the preview and for pictures. */ html: string }
 
 /** The tool's options as they stand when nobody has changed them. */
-export const toolOptions = (kind: OfficialKind, size: PageSize): object => {
+export const toolOptions = (kind: OfficialKind, size: PageSize, look: SheetLook = 'classic'): object => {
   const columns = Object.fromEntries(['townsfolk', 'outsiders', 'minions', 'demons'].map((t) => [t, { balance_cols: 'infer' }]))
   const font = { size: 1, title: { name: 'OFL Sorts Mill Goudy' }, author: { name: 'OFL Sorts Mill Goudy' }, body: { name: 'Trade Gothic LT Std' }, characterName: { name: 'Trade Gothic LT Std' } }
   return {
     language: 'en', page: { size: size === 'A4' ? 'a4' : 'us-letter', export: { playerSheet: kind === 'player' || kind === 'all', stSheet: kind === 'storyteller' || kind === 'all', nightSheet: kind === 'night' || kind === 'all' }, autosize: false },
-    scriptSize: 'standard', teensyLandscape: false, scaling: 1, selectedTheme: 'std', theme: { std: { ...columns, font, semanticLineBreaks: false } },
+    scriptSize: 'standard', teensyLandscape: false, scaling: 1, selectedTheme: look === 'classic' ? 'std' : 'fancy-sandscript', theme: { std: { ...columns, font, semanticLineBreaks: false }, sandscript: look === 'classic' ? undefined : FANCY_THEMES[look] },
     iconScale: 1, iconDisplacement: 0, tinyNPCs: { max: 3, iconsOnly: false }, displayPlayerCountTable: true,
     stSheet: { compactNightSheet: true }, nightSheet: { includeTravellers: false }, adjust: {}
   }
@@ -81,13 +84,13 @@ const picture = async ({ art, team }: CustomCharacter): Promise<Uint8Array | nul
   return drawn.get(source)!
 }
 
-const buildJob = async (doc: ScriptDoc, kind: OfficialKind, size: PageSize): Promise<OfficialJob> => {
+const buildJob = async (doc: ScriptDoc, kind: OfficialKind, size: PageSize, look: SheetLook): Promise<OfficialJob> => {
   const customs = doc.characterIds.map((id) => doc.customs[id]).filter((c) => c !== undefined)
   const pictures = (await Promise.all(customs.map(async (c) => [c.id, await picture(c)] as const))).filter((p): p is [string, Uint8Array] => p[1] !== null)
   const has = new Set(pictures.map(([id]) => id))
   const script = (toScriptJson({ ...doc, meta: { ...doc.meta, imageBaseUrl: undefined } }) as OfficialJob['script'])
     .map((c) => (typeof c === 'object' && c.id !== '_meta' ? { ...c, image: has.has(String(c.id)) ? `/external-images/${String(c.id)}` : undefined } : c))
-  return { base: asset('.'), script, options: toolOptions(kind, size), icons: officialIcons(doc), pictures }
+  return { base: asset('.'), script, options: toolOptions(kind, size, look), icons: officialIcons(doc), pictures, fancy: look !== 'classic' ? { size, look, pages: kind === 'all' ? ['player', 'paper'] : [kind === 'player' ? 'player' : 'paper'] } : undefined }
 }
 
 /** Turns the engine's one long drawing into a document with a section per page, like those from buildDocument. */
@@ -129,11 +132,11 @@ const ask = (job: OfficialJob): Promise<{ pdf: Uint8Array; svg: string }> => new
 
 let last: Promise<unknown> = Promise.resolve()
 /** Makes the pages. `signal` drops a request that a newer one replaced before its turn came. */
-export const officialPages = (doc: ScriptDoc, kind: OfficialKind, size: PageSize, signal?: AbortSignal): Promise<OfficialPages> => {
+export const officialPages = (doc: ScriptDoc, kind: OfficialKind, size: PageSize, look: SheetLook = 'classic', signal?: AbortSignal): Promise<OfficialPages> => {
   const turn = last.then(async () => {
     signal?.throwIfAborted()
     try {
-      const { pdf, svg } = await ask(await buildJob(doc, kind, size))
+      const { pdf, svg } = await ask(await buildJob(doc, kind, size, look))
       return { pdf, html: toPages(svg, doc.meta.name.trim() || 'Untitled script', size) }
     } catch (e) {
       console.warn('Official PDF:', e)

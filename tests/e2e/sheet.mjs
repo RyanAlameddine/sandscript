@@ -73,6 +73,18 @@ await check('each sheet has its own page, and the PDF has them all, made here', 
   assert.deepEqual(outside.filter((u) => !u.includes('botcscriptcheck')), [])
 })
 
+await check('the fancy looks fit any script on one player page', async () => {
+  for (const [doc, name, look] of [[HUGE, 'huge', 'Fancy'], [SMALL, 'small', 'Dune'], [EXTRAS, 'extras', 'Dune']]) {
+    await load(doc, 'sheet')
+    await page.getByRole('button', { name: look, exact: true }).click()
+    await page.waitForFunction((title) => { const d = document.querySelector('.sheet iframe')?.contentDocument; return d?.title === title && d.querySelectorAll('.typst-page').length === 1 && [...d.querySelectorAll('image')].some((i) => /^data:image\/jpe?g/.test(i.getAttribute('href') ?? i.getAttribute('xlink:href') ?? '')) }, doc.meta.name, { timeout: 30_000 })
+    await shotIfAsked(`fancy-${name}`)
+    if (doc !== HUGE) assert.equal((await savePdf()).pages, 4)
+  }
+  await page.getByRole('button', { name: 'Classic', exact: true }).click()
+  await page.waitForFunction(() => { const d = document.querySelector('.sheet iframe')?.contentDocument; return d?.querySelector('.typst-page') && ![...d.querySelectorAll('image')].some((i) => /^data:image\/jpe?g/.test(i.getAttribute('href') ?? i.getAttribute('xlink:href') ?? '')) }, null, { timeout: 30_000 })
+})
+
 await check('text and pictures the layouts would choke on still make a PDF', async () => {
   const c = { ...FULL.customs.sandrider, ability: 'Pay $5 @ dusk_ `now` <soon> \\ #1 [+1 Outsider]', firstNightReminder: 'Show #3 & $2 @once.', firstNight: 5, art: { kind: 'image', dataUrl: 'data:image/png;base64,bm90IGEgcGljdHVyZQ==' } }
   await load({ ...FULL, customs: { ...FULL.customs, sandrider: c } }, 'sheet')
@@ -153,7 +165,7 @@ await check('steps move by keyboard and by drag', async () => {
 
   await grip(before[1]).focus()
   await page.keyboard.press('Space')
-  await page.waitForTimeout(150)
+  await page.waitForTimeout(400) // the list measures itself after a pick-up
   await page.keyboard.press('ArrowDown')
   await page.waitForTimeout(300)
   await page.keyboard.press('Space')
@@ -178,7 +190,7 @@ await check('steps move by keyboard and by drag', async () => {
   assert.equal(await page.locator('[data-step="dawn"] button').count(), 0)
   await grip(dragged.at(-2)).focus()
   await page.keyboard.press('Space')
-  await page.waitForTimeout(150)
+  await page.waitForTimeout(400) // the list measures itself after a pick-up
   await page.keyboard.press('ArrowDown')
   await page.waitForTimeout(300)
   await page.keyboard.press('Space')

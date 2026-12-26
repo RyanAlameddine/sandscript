@@ -36,3 +36,4 @@
   .export-part > .btn, .export-part > .seg { justify-self: start; }
   .export-errors li { padding-block: 4px; }
 }
+.export__look { display: flex; }

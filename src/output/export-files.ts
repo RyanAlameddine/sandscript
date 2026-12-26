@@ -4,7 +4,7 @@ import { artUrl, rasterize } from '../lib/art'
 import { download, downloadZip, safeName } from '../lib/platform'
 import { iconFileName, toScriptJson } from '../lib/scriptJson'
 import { documentToPngs } from './documents'
-import { officialPages } from './official'
+import { officialPages, type SheetLook } from './official'
 
 /** What to do with pictures that exist only in this browser. */
 export type IconChoice = 'none' | 'host' | 'embed'
@@ -37,8 +37,8 @@ export const downloadIconPack = async (doc: ScriptDoc): Promise<void> => {
 }
 
 /** Every official sheet in one PDF, as the Script Tool saves it. */
-export const downloadOfficialPdf = async (doc: ScriptDoc, size: PageSize): Promise<void> => {
-  const { pdf } = await officialPages(doc, 'all', size)
+export const downloadOfficialPdf = async (doc: ScriptDoc, size: PageSize, look: SheetLook): Promise<void> => {
+  const { pdf } = await officialPages(doc, 'all', size, look)
   download(`${fileBase(doc)}.pdf`, new Blob([pdf as BlobPart], { type: 'application/pdf' }))
 }
 
@@ -57,4 +57,4 @@ export const downloadPictures = async (html: string, size: PageSize, name: strin
   }
   return pages.length
 }
-export const downloadSheetPng = async (doc: ScriptDoc, size: PageSize): Promise<void> => { await downloadPictures((await officialPages(doc, 'all', size)).html, size, fileBase(doc)) }
+export const downloadSheetPng = async (doc: ScriptDoc, size: PageSize, look: SheetLook): Promise<void> => { await downloadPictures((await officialPages(doc, 'all', size, look)).html, size, fileBase(doc)) }

@@ -10,8 +10,9 @@ import { Button, Empty, Segmented } from '../ui'
 import type { PaperStyle } from './doc-css'
 import { PAPER } from './doc-flow'
 import { downloadOfficialPdf, downloadPictures } from './export-files'
-import { officialPages, type OfficialKind, type OfficialPages } from './official'
+import { officialPages, type OfficialKind, type OfficialPages, type SheetLook } from './official'
 import { DOCUMENT_NAMES, buildDocument, mendPictures, printDocument, type DocumentKind } from './documents'
+import { LOOKS } from './looks'
 import './sheet.css'
 
 type Page = OfficialKind | DocumentKind
@@ -118,6 +119,7 @@ export const SheetView = (): ReactNode => {
   const toast = useStore((s) => s.toast)
   const [kind, setKind] = useState(remembered.kind)
   const style = useStore((s) => s.settings.paperStyle)
+  const look = useStore((s) => s.settings.sheetLook)
   const [zoom, setZoom] = useState(remembered.zoom)
   const [fit, setFit] = useState(1)
   const [busy, setBusy] = useState<'print' | 'picture' | null>(null)
@@ -133,16 +135,16 @@ export const SheetView = (): ReactNode => {
     return () => clearTimeout(timer)
   }, [doc])
   const official = isOfficial(kind) ? kind : null
-  const [made, setMade] = useState<(Partial<OfficialPages> & { kind: OfficialKind; pageSize: PageSize; error?: string }) | null>(null)
+  const [made, setMade] = useState<(Partial<OfficialPages> & { kind: OfficialKind; pageSize: PageSize; look: SheetLook; error?: string }) | null>(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!official || !settled.characterIds.length) return
     const replaced = new AbortController()
-    const show = (result: Partial<OfficialPages> & { error?: string }): void => { if (!replaced.signal.aborted) setMade({ ...result, kind: official, pageSize }) }
-    officialPages(settled, official, pageSize, replaced.signal).then(show, (e: Error) => show({ error: e.message }))
+    const show = (result: Partial<OfficialPages> & { error?: string }): void => { if (!replaced.signal.aborted) setMade({ ...result, kind: official, pageSize, look }) }
+    officialPages(settled, official, pageSize, look, replaced.signal).then(show, (e: Error) => show({ error: e.message }))
     return () => replaced.abort()
-  }, [settled, official, pageSize, attempt])
-  const pagesMade = official && made?.kind === official && made.pageSize === pageSize ? made : null
+  }, [settled, official, pageSize, look, attempt])
+  const pagesMade = official && made?.kind === official && made.pageSize === pageSize && made.look === look ? made : null
   const html = useMemo(() => (official ? '' : buildDocument(settled, kind as DocumentKind, { pageSize, style })), [settled, official, kind, pageSize, style]) || (pagesMade?.html ?? '')
   const pages = countPages(html)
 
@@ -152,9 +154,9 @@ export const SheetView = (): ReactNode => {
     setBusy(what)
     try { await work() } catch (e) { toast({ tone: 'error', message: e instanceof Error ? e.message : String(e) }) } finally { setBusy(null) }
   }
-  const fresh = async (): Promise<string> => (official ? (await officialPages(doc, official, pageSize)).html : buildDocument(doc, kind as DocumentKind, { pageSize, style }))
+  const fresh = async (): Promise<string> => (official ? (await officialPages(doc, official, pageSize, look)).html : buildDocument(doc, kind as DocumentKind, { pageSize, style }))
   const print = (): Promise<void> => run('print', async () => {
-    if (official) await downloadOfficialPdf(doc, pageSize)
+    if (official) await downloadOfficialPdf(doc, pageSize, look)
     else await printDocument(await fresh(), fileName)
   })
   const save = (): Promise<void> => run('picture', async () => {
@@ -178,6 +180,7 @@ export const SheetView = (): ReactNode => {
           {KINDS.map((k) => <button key={k.id} type="button" aria-pressed={k.id === kind} onClick={() => setKind(k.id)}><strong>{k.label}</strong><span>{k.about}</span></button>)}
         </div>
         <div className="sheet__options">
+          {official && <div className="sheet__option"><span>Look</span><Segmented label="Look" options={LOOKS} value={look} onChange={(sheetLook) => setSettings({ sheetLook })} /></div>}
           {kind === 'almanac' && <div className="sheet__option"><span>Look</span><Segmented label="Look" options={STYLES} value={style} onChange={(paperStyle) => setSettings({ paperStyle })} /></div>}
           <div className="sheet__option"><span>Paper</span><Segmented label="Paper size" options={SIZES} value={pageSize} onChange={(size) => setSettings({ pageSize: size })} /></div>
         </div>

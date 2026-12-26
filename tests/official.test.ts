@@ -18,6 +18,11 @@ describe('official PDF', () => {
     expect(pages('all')).toEqual({ playerSheet: true, stSheet: true, nightSheet: true })
     expect(toolOptions('player', 'Letter')).toMatchObject({ page: { size: 'us-letter' } })
   })
+  it('uses the tool\'s own look unless asked for ours', () => {
+    expect(toolOptions('all', 'A4')).toMatchObject({ selectedTheme: 'std' })
+    expect(toolOptions('all', 'A4', 'fancy')).toMatchObject({ selectedTheme: 'fancy-sandscript', theme: { sandscript: { art: 'brewing' } } })
+    expect(toolOptions('all', 'A4', 'dune')).toMatchObject({ selectedTheme: 'fancy-sandscript', theme: { sandscript: { art: 'arrakis' } } })
+  })
   it('knows where every official icon is, on the site and for the layouts', () => {
     const icons = officialIcons({ ...emptyDoc(), characterIds: OFFICIAL.map((c) => c.id) })
     expect(icons).toHaveLength(OFFICIAL.length)

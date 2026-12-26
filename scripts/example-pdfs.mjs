@@ -8,13 +8,16 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 
+/** Scripts with a look of their own (`src/output/looks.ts`). The rest are Classic. */
+const LOOKS = { 'Plans within Plans': 'dune' }
+
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 if (!existsSync('dist/index.html')) throw new Error('Build the site first: npm run build')
 const names = existsSync('examples') ? readdirSync('examples').filter((f) => f.endsWith('.sandscript')).map((f) => f.slice(0, -'.sandscript'.length)) : []
 
-const makePdf = async (content) => {
+const makePdf = async ([content, look]) => {
   const [{ readProject }, { officialPages }] = await Promise.all([import('/src/lib/scriptJson.ts'), import('/src/output/official.ts')])
-  const { pdf } = await officialPages(readProject(content), 'all', 'A4')
+  const { pdf } = await officialPages(readProject(content), 'all', 'A4', look)
   const url = await new Promise((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(new Blob([pdf])) })
   return url.slice(url.indexOf(',') + 1)
 }
@@ -29,7 +32,7 @@ if (names.length) {
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/empty.html`)
   mkdirSync('dist/examples', { recursive: true })
   for (const name of names) {
-    const pdf = await page.evaluate(makePdf, readFileSync(`examples/${name}.sandscript`, 'utf8')).catch((e) => { throw new Error(`examples/${name}.sandscript: ${e.message}`) })
+    const pdf = await page.evaluate(makePdf, [readFileSync(`examples/${name}.sandscript`, 'utf8'), LOOKS[name] ?? 'classic']).catch((e) => { throw new Error(`examples/${name}.sandscript: ${e.message}`) })
     writeFileSync(`dist/examples/${name}.pdf`, Buffer.from(pdf, 'base64'))
     console.log(`Made examples/${name}.pdf`)
   }

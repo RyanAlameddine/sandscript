@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { TOOL_FONTS, TOOL_ICONS } from './src/output/official-files'
+import { TOOL_FONTS, TOOL_ICONS, TOOL_PAPER } from './src/output/official-files'
 
 const at = (path: string): string => resolve(import.meta.dirname, path)
 const OFFICIAL = at('vendor/botc-release')
@@ -65,13 +65,16 @@ const scriptToolFiles = (): Plugin => {
       ...TOOL_FONTS.map(async (f) => [`fonts/${f}`, await read(`/typst/fonts/${f}`)] as const),
       ...TOOL_ICONS.map(async (n) => [`icons/${n}.webp`, await icon(n)] as const)
     ])
+    const paper = await read(`/typst/${TOOL_PAPER}`).catch(() => null)
+    if (paper) files.push([TOOL_PAPER, paper])
+    else console.warn("The Script Tool's parchment is gone, so the fancy sheets will use plain paper.")
     return new Map([['typstFiles.txt', Buffer.from(names.join('\n'))], ...files])
   }
   /** The last copy, if it has everything this version of the app asks for. */
   const cached = (): Map<string, Buffer> | null => {
     if (!existsSync(join(CACHE, 'typstFiles.txt'))) return null
     const names = ['typstFiles.txt', ...readFileSync(join(CACHE, 'typstFiles.txt'), 'utf8').split('\n'), ...TOOL_FONTS.map((f) => `fonts/${f}`), ...TOOL_ICONS.map((n) => `icons/${n}.webp`)]
-    return names.every((n) => existsSync(join(CACHE, n))) ? new Map(names.map((n) => [n, readFileSync(join(CACHE, n))])) : null
+    return names.every((n) => existsSync(join(CACHE, n))) ? new Map([...names, ...(existsSync(join(CACHE, TOOL_PAPER)) ? [TOOL_PAPER] : [])].map((n) => [n, readFileSync(join(CACHE, n))])) : null
   }
   const refresh = async (): Promise<Map<string, Buffer>> => {
     try {
