@@ -108,7 +108,7 @@ const work = async (job: OfficialJob): Promise<{ pdf: Uint8Array; svg: string }>
   await Promise.all((job.fancy?.pages ?? []).map(async (page) => compiler.mapShadow(`/backgrounds/fancy-${page}.jpg`, await background(job.base, page, job.fancy!))))
   if (job.fancy) {
     const theme = FANCY_THEMES[job.fancy.look]
-    for (const [name, drawing] of Object.entries({ ...CORNERS[theme.art](), flourish: flourish(theme.ink), seal: seal(theme.ink) })) compiler.mapShadow(`/backgrounds/fancy-${name}.svg`, json(drawing))
+    for (const [name, drawing] of Object.entries({ ...CORNERS[theme.art](), flourish: flourish(theme.ink), seal: seal(theme.ink), lace: seal(theme.ink, 'lace'), face: seal(theme.ink, 'face') })) compiler.mapShadow(`/backgrounds/fancy-${name}.svg`, json(drawing))
   }
   compiler.mapShadow('/options.json', json(job.options))
   let { script } = job

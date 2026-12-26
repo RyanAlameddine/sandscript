@@ -196,9 +196,12 @@
     let below = if best.last().rows == 1 { calc.min(spare * 0.7, best.last().height) } else { 0pt }
     let spare = spare - below
     let spray = if below > 6mm { 22mm } else { 19mm }
-    place(dx: sidebar + half - 26mm, dy: size.height - 36mm, image("/backgrounds/fancy-seal.svg", height: 36mm))
+    // Arrakis is one landscape: its two halves are each 20 longer, run in behind the seal and meet there, between the seal's lace and its face.
+    let under = if theme.art == "arrakis" { spray * 20 / 26 } else { 0mm }
+    place(dx: sidebar + half - 26mm, dy: size.height - 36mm, image(if under > 0mm { "/backgrounds/fancy-lace.svg" } else { "/backgrounds/fancy-seal.svg" }, height: 36mm))
     place(dx: sidebar + half - 14mm - spray * 66 / 26, dy: size.height - spray, image("/backgrounds/fancy-left.svg", height: spray))
-    place(dx: sidebar + half + 14mm, dy: size.height - spray, image("/backgrounds/fancy-right.svg", height: spray))
+    place(dx: sidebar + half + 14mm - under, dy: size.height - spray, image("/backgrounds/fancy-right.svg", height: spray))
+    if under > 0mm { place(dx: sidebar + half - 26mm, dy: size.height - 36mm, image("/backgrounds/fancy-face.svg", height: 36mm)) }
 
     let shares = best.map(t => t.rows + 1.5).sum(default: 1)
     let y = top

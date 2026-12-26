@@ -23,7 +23,7 @@
   --good: #6fb1ea; --evil: #ee7a6c;
   --townsfolk: #6fb1ea; --outsider: #6fcbd0; --minion: #f09470; --demon: #ec6a62; --traveller: #bd97e2; --fabled: #e2bf5c; --loric: #9cc47c;
   --ok: #84c793; --warn: #e8bf5a; --danger: #ef7468;
-  --token-face: #efe3cb; --token-edge: #c9b48e; --token-ink: #2b2118;
+  --token-face: #ece5d5; --token-edge: #c3ad87; --token-ink: #2b2118;
   --shadow-1: 0 1px 2px #0006; --shadow-2: 0 8px 24px #0007; --shadow-3: 0 24px 64px #000a;
 }
 /* The same dune at noon. */
@@ -36,7 +36,7 @@
   --good: #1f629f; --evil: #a62f25;
   --townsfolk: #1f629f; --outsider: #1a6c76; --minion: #a5431c; --demon: #98201d; --traveller: #6d4297; --fabled: #7c5a08; --loric: #44692c;
   --ok: #2c6e3c; --warn: #7d5a06; --danger: #a62f25;
-  --token-face: #f6ecd8; --token-edge: #bda67c; --token-ink: #2b2118;
+  --token-face: #f2ecde; --token-edge: #bfa983; --token-ink: #2b2118;
   --shadow-1: 0 1px 2px #5a462a2e; --shadow-2: 0 8px 24px #5a462a38; --shadow-3: 0 24px 64px #3d2e1a59;
 }
 

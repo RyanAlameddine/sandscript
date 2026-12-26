@@ -10,7 +10,7 @@ import { emptyDoc, newCustomCharacter } from '@/lib/doc'
 import { fromScriptJson } from '@/lib/scriptJson'
 import { GLYPHS } from '@/studio/glyphs'
 import { allHomebrew, charactersToJson, defaultWake, fieldProblems, insertCustomToken, insertPiece, isChanged, matches, mergeImported, parseSpecial, seedWaking, wakeAfter, wakeChoices, wakeNeighbours, wokenBefore } from '@/studio/logic'
-import { NAME_ARC, layoutAbility, nameSize, textWidth } from '@/studio/tokenLayout'
+import { NAME_ARC, NAME_SPACING, layoutAbility, nameSize, textWidth } from '@/studio/tokenLayout'
 import { Token } from '@/ui/Token'
 
 const make = (id: string, patch: Partial<CustomCharacter> = {}): CustomCharacter => ({ ...newCustomCharacter(), id, name: id, ability: `Ability of ${id}.`, ...patch })
@@ -112,13 +112,13 @@ describe('gallery', () => {
 
 describe('token', () => {
   it('fits every name on its arc', () => {
-    for (const name of ['Imp', "Devil's Advocate", 'W'.repeat(30), 'Émigré of the Sands', ...OFFICIAL.map((c) => c.name)]) expect((textWidth(name, 'name') + name.length * 0.02) * nameSize(name)).toBeLessThanOrEqual(NAME_ARC + 0.01)
+    for (const name of ['Imp', "Devil's Advocate", 'W'.repeat(30), 'Émigré of the Sands', ...OFFICIAL.map((c) => c.name)]) expect((textWidth(name, 'name') + name.length * NAME_SPACING) * nameSize(name)).toBeLessThanOrEqual(NAME_ARC + 0.01)
   })
   it('keeps the whole ability and leaves room for the art', () => {
     for (const text of [...OFFICIAL.map((c) => c.ability), 'word '.repeat(50).trim()]) {
       const layout = layoutAbility(text)!
       expect(layout.lines.map((l) => l.text).join(' ').replaceAll('\u00a0', ' ')).toBe(text.split(/\s+/).join(' '))
-      expect(layout.inner, text).toBeGreaterThan(48)
+      expect(layout.bottom, text).toBeLessThan(90)
     }
   })
   it('renders to static HTML with fallback colours, eager pictures and unclashing ids', () => {

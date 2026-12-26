@@ -2,25 +2,28 @@
 import type { PageSize, ScriptDoc, Team } from '@shared/types'
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { genericArt } from '../lib/art'
+import { genericArt, rasterize } from '../lib/art'
+import { measureArt } from '../lib/artBounds'
+import { scriptCharacters } from '../lib/doc'
 import { AlmanacPages } from './doc-almanac'
-import { documentCss, fontCss, type PaperStyle } from './doc-css'
+import { documentCss, fontCss } from './doc-css'
 import { ART_SCALE } from './doc-parts'
 import { TokenPages } from './doc-tokens'
+import type { SheetLook } from './official'
 
 /** What the official Script Tool doesn't print. The player sheet and night sheet are the tool's own (official.ts). */
 export type DocumentKind = 'almanac' | 'tokens'
-export interface DocumentOptions { pageSize: PageSize; /** Paper look of the almanac. */ style?: PaperStyle }
+export interface DocumentOptions { pageSize: PageSize; /** The script's look, as on its sheets. */ look?: SheetLook }
 
 export const DOCUMENT_NAMES: Record<DocumentKind, string> = { almanac: 'Almanac', tokens: 'Tokens' }
 
 /** A complete, self-contained HTML document (absolute asset URLs, inline CSS, @page size, no scripts). */
 export const buildDocument = (doc: ScriptDoc, kind: DocumentKind, options: DocumentOptions): string => {
   const size = options.pageSize
-  const paper = options.style ?? 'desert'
+  const look = options.look ?? 'classic'
   const pages: Record<DocumentKind, () => ReactNode> = {
-    almanac: () => <AlmanacPages doc={doc} size={size} paper={paper} />,
-    tokens: () => <TokenPages doc={doc} size={size} />
+    almanac: () => <AlmanacPages doc={doc} size={size} look={look} />,
+    tokens: () => <TokenPages doc={doc} size={size} look={look} />
   }
   const name = doc.meta.name.trim() || 'Untitled script'
   // Only our own CSS goes in unescaped; everything the user typed is escaped by React.
@@ -35,6 +38,12 @@ export const buildDocument = (doc: ScriptDoc, kind: DocumentKind, options: Docum
       <body>{pages[kind]()}</body>
     </html>
   )
+}
+
+/** The document, once homebrew pictures have been measured for their tokens. */
+export const buildMeasured = async (doc: ScriptDoc, kind: DocumentKind, options: DocumentOptions): Promise<string> => {
+  await measureArt(scriptCharacters(doc))
+  return buildDocument(doc, kind, options)
 }
 
 /** Swaps a picture that can't be used for its team's generic icon. */
@@ -58,6 +67,16 @@ export const mendPictures = (page: Document): void => {
   }
 }
 
+/** Some PDF viewers draw a masked or filtered SVG as a solid square, so such pictures go to print as bitmaps. */
+export const flattenPictures = async (page: Document): Promise<void> => {
+  const drawn = new Map<string, Promise<string | null>>()
+  await Promise.all([...page.images].filter((img) => /^data:image\/svg|\.svg(\?|$)/i.test(img.src)).map(async (img) => {
+    if (!drawn.has(img.src)) drawn.set(img.src, fetch(img.src).then((r) => r.text()).then((svg) => (/<(mask|filter)[\s>]/.test(svg) ? rasterize(img.src) : null)).catch(() => null))
+    const png = await drawn.get(img.src)
+    if (png) img.src = png
+  }))
+}
+
 const within = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined> => Promise.race([promise, new Promise<undefined>((r) => setTimeout(r, ms))])
 
 /** Loads a document in an invisible frame that can't run scripts. */
@@ -73,6 +92,7 @@ const openHidden = async (html: string): Promise<HTMLIFrameElement> => {
   await within(loaded, 15_000)
   const page = frame.contentDocument!
   mendPictures(page)
+  await within(flattenPictures(page), 10_000)
   await within(Promise.all([page.fonts.ready, ...[...page.images].map((img) => img.decode().catch(() => undefined))]), 10_000)
   return frame
 }
@@ -104,11 +124,20 @@ export const printDocument = async (html: string, title: string): Promise<void> 
   }
 }
 
-const toDataUrl = async (url: string): Promise<string> => {
+/** A drawn page drops any style that holds more than a megabyte or two, so a big paper texture travels as a JPEG. */
+const lighter = async (blob: Blob): Promise<Blob> => {
+  const bitmap = blob.size < 1_000_000 ? null : await createImageBitmap(blob).catch(() => null)
+  if (!bitmap) return blob
+  const canvas = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height })
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+  return new Promise((done) => canvas.toBlob((jpeg) => done(jpeg ?? blob), 'image/jpeg', 0.85))
+}
+
+const toDataUrl = async (url: string, paper = false): Promise<string> => {
   if (url.startsWith('data:')) return url
   const response = await fetch(url, { referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10_000) })
   if (!response.ok) throw new Error(`${response.status}`)
-  const blob = await response.blob()
+  const blob = paper ? await lighter(await response.blob()) : await response.blob()
   return new Promise((done, fail) => {
     const reader = new FileReader()
     reader.onload = () => done(reader.result as string)
@@ -124,8 +153,8 @@ export const documentToPngs = async (html: string, _pageSize: PageSize, scale = 
     const page = frame.contentDocument!
     // An SVG drawn to a canvas can't load anything, so every picture and font travels inside it.
     const cache = new Map<string, Promise<string>>()
-    const inline = (url: string): Promise<string> => {
-      if (!cache.has(url)) cache.set(url, toDataUrl(url))
+    const inline = (url: string, paper = false): Promise<string> => {
+      if (!cache.has(url)) cache.set(url, toDataUrl(url, paper))
       return cache.get(url)!
     }
     await Promise.all([...page.images].map(async (img) => {
@@ -139,7 +168,7 @@ export const documentToPngs = async (html: string, _pageSize: PageSize, scale = 
       }
     }))
     let css = [...page.querySelectorAll('style')].map((s) => s.textContent).join('\n').replace(/@media screen \{[^}]*\{[^}]*\}\s*\}/, '')
-    for (const [, url] of [...css.matchAll(/url\('([^']+)'\)/g)]) css = css.replaceAll(url, await inline(url))
+    for (const [, url] of [...css.matchAll(/url\('([^']+)'\)/g)]) css = css.replaceAll(url, await inline(url, true))
 
     const blobs: Blob[] = []
     for (const section of page.querySelectorAll<HTMLElement>('.page')) {

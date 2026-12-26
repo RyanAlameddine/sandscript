@@ -1,73 +1,93 @@
 import type { Character } from '@shared/types'
-import { memo, useId, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { memo, useEffect, useId, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { artUrl, genericArt } from '../lib/art'
+import { artBounds, measureArt, useArtMeasured } from '../lib/artBounds'
 import { isWaking } from '../lib/data'
-import { NAME_RADIUS, layoutAbility, nameSize } from '../studio/tokenLayout'
+import { NAME_RADIUS, NAME_SPACING, TOKEN_FONTS, layoutAbility, nameReach, nameSize, tokenName } from '../studio/tokenLayout'
+import FACE_PICTURE from './token-character.webp'
+import FACE_SMALL from './token-character-small.webp'
+import { FLOWER, leaves, type LeafKind } from './tokenArt'
 
-export interface TokenProps { character: Character; size?: number; /** Curved name along the bottom edge. */ showName?: boolean; /** Tiny ability text around the top (large sizes and print). */ showAbility?: boolean; className?: string }
+export interface TokenProps { character: Character; size?: number; /** Name in capitals along the foot. */ showName?: boolean; /** Ability text above the art (large sizes and print). */ showAbility?: boolean; leaf?: LeafKind; className?: string }
 
 /** Colours carry literal fallbacks: tokens are also rendered to print HTML that has no app CSS. */
-const FACE = 'var(--token-face, #f6ecd8)'
-const EDGE = 'var(--token-edge, #bda67c)'
+const FACE = 'var(--token-face, #e6d9bf)'
 const INK = 'var(--token-ink, #2b2118)'
+const TEXT = 'var(--token-text, #4b3d2e)'
 
 const noSubscription = (): (() => void) => () => {}
 /** Lazy in the app; eager in static HTML, so that no picture is missing when it prints. */
 const useLazy = (): boolean => useSyncExternalStore(noSubscription, () => true, () => false)
 
-/** Official icons (and the generic ones) have wide margins built in; glyphs and uploads fill their box. */
-const artScale = (c: Character, failed: boolean): number =>
-  failed || c.source === 'official' || c.art.kind === 'none' ? 1.54 : c.art.kind === 'glyph' ? 1 : 1.12
+export const absolute = (url: string): string => (typeof document === 'undefined' ? url : new URL(url, document.baseURI).href)
 
-const LEAF = 'M0 9C-6 4-6-4 0-10 6-4 6 4 0 9Z'
-const FLOWER = 'M0-1.6C-3.6-4.4-3-8.4 0-10 3-8.4 3.6-4.4 0-1.6Z'
+/** Pale dots mark the edition on the printed tokens: two for Bad Moon Rising, three for Sects & Violets. A homebrew script would be the next. */
+export const editionDots = (c: Character): number => (c.source === 'custom' ? 4 : c.edition === 'bmr' ? 2 : c.edition === 'snv' ? 3 : 0)
 
-/** A round character token. Hides whatever would turn to mush at its size. */
-export const Token = memo(({ character: c, size = 72, showName = false, showAbility = false, className }: TokenProps): ReactNode => {
-  // Path ids also carry their radius: separately rendered static tokens share one useId sequence.
+/** A point on the token, in degrees from its foot towards the right. */
+const at = (degrees: number, radius: number): [number, number] => [100 + radius * Math.sin((degrees * Math.PI) / 180), 100 + radius * Math.cos((degrees * Math.PI) / 180)]
+
+/** The name's inner edge: pictures stay inside this circle. */
+const NAME_TOP = 69.5
+/** The largest picture box whose drawing fits between `top` and the name, and where to put it. */
+export const placeArt = ([l, t, r, b]: [number, number, number, number], top: number, radius: number, widest: number, tallest: number): { box: number; left: number; top: number } => {
+  const [w, h] = [Math.max(r - l, 0.05), Math.max(b - t, 0.05)]
+  // Drawings rarely reach the corners of their bounds, so those may cross the circle a little.
+  const foot = (box: number): number => 100 + Math.sqrt(Math.max(0, radius ** 2 - (w * box * 0.46) ** 2))
+  let box = Math.min(widest / w, tallest / h)
+  while (box > 20 && foot(box) - h * box < top) box -= 0.5
+  const spare = foot(box) - h * box - top
+  // Sits nearer the name than the text, as in print.
+  return { box, left: 100 - (l + w / 2) * box, top: top + spare * 0.5 - t * box }
+}
+
+/** A round character token, laid out like the printed ones. Hides whatever would turn to mush at its size. */
+export const Token = memo(({ character: c, size = 72, showName = false, showAbility = false, leaf, className }: TokenProps): ReactNode => {
+  // Separately rendered static tokens share one useId sequence; ids only name what is the same in each.
   const uid = `t${useId().replace(/\W/g, '')}`
   const lazy = useLazy()
+  useArtMeasured()
+  useEffect(() => { void measureArt([c]) }, [c])
   const url = artUrl(c) || genericArt(c.team)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const failed = failedUrl === url
+  const shown = failedUrl === url ? genericArt(c.team) : url
 
-  const name = showName && size >= 60 ? c.name.trim() : ''
+  const name = showName && size >= 60 ? tokenName(c.name) : ''
   const ability = showAbility && size >= 150 ? layoutAbility(c.ability) : null
-  const marks = size >= 110
+  const fine = size >= 100
   const setup = c.setup && size >= 60
+  const reach = name ? nameReach(name, setup) : 0
+  // Beside the flower a long name slides to the left.
+  const slide = setup ? Math.max(0, reach - 41) : 0
+  const reminders = fine ? [...c.reminders, ...(c.remindersGlobal ?? [])].filter((r) => r.trim()).length : 0
+  const painted = [...(fine ? leaves(leaf ?? (c.edition === 'bmr' ? 'dark' : 'green'), reminders, isWaking(c, 'firstNight'), isWaking(c, 'otherNight')) : []), ...(setup ? [FLOWER] : [])]
+  const dots = fine && name && reach + slide < 72 ? Array.from({ length: editionDots(c) }, (_, i) => 5.5 + i * 4.5).filter((d) => reach + slide + d < 84).flatMap((d) => (setup ? [-reach - slide - d] : [-reach - d, reach + d])) : []
 
-  // The art sits in the space the text leaves free.
-  const top = ability ? 100 - ability.inner + 9 : name ? 27 : 26
-  const bottom = name ? (setup ? 150 : 157) : setup ? 168 : ability ? 172 : 174
-  const center = (top + bottom) / 2
-  const art = Math.min(bottom - top, 148) * artScale(c, failed)
-  const box: CSSProperties = { position: 'absolute', left: `${50 - art / 4}%`, top: `${(center - art / 2) / 2}%`, width: `${art / 2}%`, height: `${art / 2}%`, maxWidth: 'none', objectFit: 'contain' }
+  // The drawing itself, not its box, fills the space the text leaves free.
+  const art = placeArt(artBounds(shown), ability ? ability.bottom + 3.5 : name ? (fine ? 34 : 28) : 24, name ? NAME_TOP : 78, name ? 112 : 128, name ? 96 : 128)
+  const box: CSSProperties = { position: 'absolute', left: `${art.left / 2}%`, top: `${art.top / 2}%`, width: `${art.box / 2}%`, height: `${art.box / 2}%`, maxWidth: 'none', objectFit: 'contain' }
+
+  // [Setup text] is bold, also where it runs over a line.
+  let bold = false
+  const parts = (line: string): ReactNode[] => line.split(/(?=\[)|(?<=\])/).map((part, i) => {
+    const heavy = bold || part.startsWith('[')
+    bold = heavy && !part.endsWith(']')
+    return heavy ? <tspan key={i} fontWeight="700" fill={INK}>{part}</tspan> : part
+  })
 
   return (
-    <span className={className} style={{ position: 'relative', display: 'inline-block', flex: 'none', width: size, height: size, borderRadius: '50%', overflow: 'hidden', verticalAlign: 'middle', printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
-      <svg viewBox="0 0 200 200" width="100%" height="100%" style={{ display: 'block' }} aria-hidden="true">
-        <defs>
-          <radialGradient id={`${uid}s`}><stop offset=".72" stopColor={EDGE} stopOpacity="0" /><stop offset="1" stopColor={EDGE} stopOpacity=".38" /></radialGradient>
-          {name && <path id={`${uid}n`} d={`M${100 - NAME_RADIUS} 100A${NAME_RADIUS} ${NAME_RADIUS} 0 0 0 ${100 + NAME_RADIUS} 100`} />}
-          {ability?.lines.map((l, i) => <path key={i} id={`${uid}a${Math.round(l.radius * 100)}`} d={`M${100 - l.radius} 100A${l.radius} ${l.radius} 0 0 1 ${100 + l.radius} 100`} />)}
-        </defs>
-        <circle cx="100" cy="100" r="99" fill={FACE} />
-        <circle cx="100" cy="100" r="99" fill={`url(#${uid}s)`} />
-        <circle cx="100" cy="100" r="98" fill="none" stroke={EDGE} strokeWidth={size < 60 ? 5 : 3} />
-        {name && <text fill={INK} textAnchor="middle" style={{ fontFamily: "'Forum', Georgia, serif", fontSize: nameSize(name), letterSpacing: '.02em' }}><textPath href={`#${uid}n`} startOffset="50%">{name}</textPath></text>}
-        {ability?.lines.map((l, i) => (
-          <text key={i} fill={INK} textAnchor="middle" style={{ fontFamily: "'Jost', 'Segoe UI', sans-serif", fontWeight: 500, fontSize: ability.size }}><textPath href={`#${uid}a${Math.round(l.radius * 100)}`} startOffset="50%">{l.text}</textPath></text>
-        ))}
-        {marks && isWaking(c, 'firstNight') && <path d={LEAF} fill={INK} opacity=".55" transform="translate(12 104) rotate(-4) scale(.62)" />}
-        {marks && isWaking(c, 'otherNight') && <path d={LEAF} fill={INK} opacity=".55" transform="translate(188 104) rotate(4) scale(.62)" />}
-      </svg>
-      <img src={failed ? genericArt(c.team) : url} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" draggable={false} style={box} onError={() => setFailedUrl(url)} />
-      {setup && (
-        <svg viewBox="-11 -11 22 22" aria-hidden="true" style={{ position: 'absolute', left: '46%', width: '8%', height: '8%', top: name ? '75%' : '87%' }}>
-          {[0, 72, 144, 216, 288].map((r) => <path key={r} d={FLOWER} fill="#8a3b12" transform={`rotate(${r})`} />)}
+    <span className={className} style={{ position: 'relative', display: 'inline-block', flex: 'none', width: size, height: size, borderRadius: '50%', overflow: 'hidden', verticalAlign: 'middle', background: FACE, printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
+      <img src={absolute(fine ? FACE_PICTURE : FACE_SMALL)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', maxWidth: 'none' }} />
+      {painted.map((p, i) => <img key={i} src={absolute(p.src)} alt="" draggable={false} style={{ position: 'absolute', left: `${((p.x - p.width / 2) / 2).toFixed(2)}%`, top: `${(p.y / 2).toFixed(2)}%`, width: `${p.width / 2}%`, height: `${p.height / 2}%`, maxWidth: 'none', transformOrigin: '50% 0', transform: `rotate(${p.turn}deg)${p.mirror ? ' scaleX(-1)' : ''}` }} />)}
+      {(name || ability) && (
+        <svg viewBox="0 0 200 200" width="100%" height="100%" style={{ position: 'absolute', inset: 0, display: 'block' }} aria-hidden="true">
+          {name && <defs><path id={`${uid}n`} d={`M${100 - NAME_RADIUS} 100A${NAME_RADIUS} ${NAME_RADIUS} 0 0 0 ${100 + NAME_RADIUS} 100`} /></defs>}
+          {dots.map((d) => { const [x, y] = at(d, NAME_RADIUS - 6); return <circle key={d} cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.7" fill="#fffaf0" opacity=".9" /> })}
+          {name && <text fill={INK} textAnchor="middle" transform={slide ? `rotate(${slide.toFixed(1)} 100 100)` : undefined} style={{ fontFamily: TOKEN_FONTS.name, fontSize: nameSize(name, setup), letterSpacing: `${NAME_SPACING}em` }}><textPath href={`#${uid}n`} startOffset="50%">{name}</textPath></text>}
+          {ability?.lines.map((l, i) => <text key={i} x="100" y={l.y} fill={TEXT} textAnchor="middle" style={{ fontFamily: TOKEN_FONTS.ability, fontSize: ability.size }}>{parts(l.text)}</text>)}
         </svg>
       )}
+      <img src={shown} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" draggable={false} style={box} onError={() => setFailedUrl(url)} />
     </span>
   )
 })
-Token.displayName = 'Token'

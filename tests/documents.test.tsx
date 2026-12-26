@@ -30,8 +30,8 @@ describe('buildDocument', () => {
     }
   })
   it('never prints private notes', () => {
-    for (const kind of KINDS) for (const style of ['desert', 'parchment', 'plain'] as const) {
-      expect(buildDocument(withCustom({ notes: 'SECRET-NOTE' }), kind, { pageSize: 'Letter', style })).not.toContain('SECRET-NOTE')
+    for (const kind of KINDS) for (const look of ['classic', 'fancy', 'dune'] as const) {
+      expect(buildDocument(withCustom({ notes: 'SECRET-NOTE' }), kind, { pageSize: 'Letter', look })).not.toContain('SECRET-NOTE')
     }
   })
   it('sets the paper size and carries no scripts', () => {
@@ -69,8 +69,8 @@ describe('pagination', () => {
     expect(pages.map((p) => p.blocks.map((b) => b.key))).toEqual([['a', 'c1'], ['c2'], ['d']])
   })
   it('counts lines, including words longer than the line', () => {
-    expect(lineCount('one two', 'body', 10, 500)).toBe(1)
-    expect(lineCount('one\ntwo', 'body', 10, 500)).toBe(2)
-    expect(lineCount('x'.repeat(200), 'body', 10, 100)).toBeGreaterThan(8)
+    expect(lineCount('one two', 'serif', 10, 500)).toBe(1)
+    expect(lineCount('one\ntwo', 'serif', 10, 500)).toBe(2)
+    expect(lineCount('x'.repeat(200), 'serif', 10, 100)).toBeGreaterThan(8)
   })
 })

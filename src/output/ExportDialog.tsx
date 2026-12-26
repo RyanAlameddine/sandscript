@@ -4,7 +4,7 @@ import { httpUrl, iconFileName } from '../lib/scriptJson'
 import { validate } from '../lib/validate'
 import { useStore } from '../store'
 import { Button, Dialog, Field, Segmented } from '../ui'
-import { buildDocument, printDocument, type DocumentKind } from './documents'
+import { buildMeasured, printDocument, type DocumentKind } from './documents'
 import { downloadIconPack, downloadOfficialPdf, downloadSheetPng, fileBase, localIcons, scriptJsonText, type IconChoice } from './export-files'
 import './export.css'
 import { createShareLink } from './share'
@@ -21,7 +21,6 @@ const Part = ({ title, about, children }: { title: string; about: ReactNode; chi
 export const ExportDialog = (): ReactNode => {
   const doc = useStore((s) => s.doc)
   const pageSize = useStore((s) => s.settings.pageSize)
-  const style = useStore((s) => s.settings.paperStyle)
   const look = useStore((s) => s.settings.sheetLook)
   const { setExportOpen, setMeta, setSettings, openStudio, saveProject, toast } = useStore.getState()
   const [busy, setBusy] = useState<string | null>(null)
@@ -99,7 +98,7 @@ export const ExportDialog = (): ReactNode => {
           <div className="export-actions export-actions--print">
             <Button disabled={!!busy} onClick={() => void run('pdf', () => downloadOfficialPdf(doc, pageSize, look), "Couldn't save the PDF.")}>{label('pdf', 'Script PDF')}</Button>
             {PRINTS.filter((p) => p.kind !== 'almanac' || hasHomebrew).map((p) => (
-              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, () => printDocument(buildDocument(doc, p.kind, { pageSize, style }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
+              <Button key={p.kind} disabled={!!busy} onClick={() => void run(p.kind, async () => printDocument(await buildMeasured(doc, p.kind, { pageSize, look }), name + p.title), "Couldn't open the print dialog.")}>{label(p.kind, p.label)}</Button>
             ))}
           </div>
         </Part>

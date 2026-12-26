@@ -17,13 +17,13 @@ const open = async (doc, kind, options) => {
   const html = await page.evaluate(async ([d, k, o]) => (await import('/src/output/documents.tsx')).buildDocument(d, k, o), [doc, kind, options])
   await paper.setContent(html, { waitUntil: 'load' })
   await paper.evaluate(() => document.fonts.ready)
+  // Almanac entries sit in columns; anything else sits in the page itself.
   return paper.$$eval('.page', (pages) => pages.map((p) => {
-    const body = p.querySelector('.body')
-    const top = body?.getBoundingClientRect().top ?? 0
+    const cols = [...p.querySelectorAll('.col')]
     return {
       overflow: p.scrollHeight - p.clientHeight, wide: p.scrollWidth - p.clientWidth,
-      body: body ? Math.max(0, ...[...body.children].map((c) => c.getBoundingClientRect().bottom - top)) - body.clientHeight : 0,
-      bodyWide: body ? body.scrollWidth - body.clientWidth : 0
+      body: Math.max(0, ...cols.map((c) => Math.max(0, ...[...c.children].map((e) => e.getBoundingClientRect().bottom - c.getBoundingClientRect().top)) - c.clientHeight)),
+      bodyWide: Math.max(0, ...cols.map((c) => c.scrollWidth - c.clientWidth))
     }
   }))
 }
@@ -33,9 +33,9 @@ await check('no document overflows its pages, in the browser or in the PDF', asy
     [SMALL, 'almanac', 1], [FULL, 'almanac', 2], [HUGE, 'almanac', 2], [SMALL, 'tokens'], [FULL, 'tokens'], [HUGE, 'tokens']
   ]
   for (const [i, [doc, kind, count]] of cases.entries()) for (const pageSize of ['A4', 'Letter']) {
-    const style = ['desert', 'parchment', 'plain'][i % 3]
-    const label = `${doc.characterIds.length} characters, ${kind}, ${pageSize}, ${style}`
-    const pages = await open(doc, kind, { pageSize, style })
+    const look = ['dune', 'fancy', 'classic'][i % 3]
+    const label = `${doc.characterIds.length} characters, ${kind}, ${pageSize}, ${look}`
+    const pages = await open(doc, kind, { pageSize, look })
     if (count) assert.equal(pages.length, count, `${label}: page count`)
     for (const p of pages) assert.ok(p.overflow <= 0 && p.wide <= 0 && p.body <= 1 && p.bodyWide <= 0, `${label}: overflow ${JSON.stringify(p)}`)
     const pdf = (await paper.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1')
@@ -114,7 +114,7 @@ await check('the preview follows the script and keeps its place', async () => {
   await page.waitForFunction(() => document.querySelector('.sheet iframe')?.contentDocument?.querySelectorAll('.page').length === 2)
   await page.$eval('.sheet__stage', (e) => { e.scrollTop = 500 })
   await store((s) => s.getState().setMeta({ name: 'Renamed at dusk' }))
-  await page.waitForFunction(() => document.querySelector('.sheet iframe').contentDocument.querySelector('.mast p')?.textContent === 'Renamed at dusk')
+  await page.waitForFunction(() => document.querySelector('.sheet iframe').contentDocument.querySelector('.mast h1')?.textContent === 'Renamed at dusk')
   assert.equal(await page.$eval('.sheet__stage', (e) => e.scrollTop), 500)
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await page.getByRole('button', { name: 'Fit width' }).click()

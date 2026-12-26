@@ -46,12 +46,12 @@ const lobe = (w: number, h: number): string => {
   return lace
 }
 
-/** The middle of its foot goes on the page's edge. */
-export const seal = (colour: string): string => {
+/** The middle of its foot goes on the page's edge. It can be had as its lace or its face alone, for a drawing that passes between the two. */
+export const seal = (colour: string, part: 'all' | 'lace' | 'face' = 'all'): string => {
   const [x, y, r] = [26, 34.5, 13]
   const arch = (turn: number, w: number, h: number): string => `<g transform="translate(${x} ${y}) rotate(${turn})">${lobe(w, h)}</g>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 36" width="52mm" height="36mm"><defs><radialGradient id="face" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f1eadb"/><stop offset=".84" stop-color="#e6dcc6"/><stop offset="1" stop-color="#cfc0a0"/></radialGradient></defs>`
-    + `<g fill="none" stroke="#a47a45" stroke-opacity=".62">${arch(-72, 6.5, 22)}${arch(72, 6.5, 22)}${arch(-38, 7.5, 22.5)}${arch(38, 7.5, 22.5)}${arch(0, 8.5, 29)}</g>`
-    + [1.5, 0.95, 0.45].map((d) => `<circle cx="${x}" cy="${y}" r="${r + d}" fill="#2c1a0c" fill-opacity=".13"/>`).join('')
-    + `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#face)"/><circle cx="${x}" cy="${y}" r="${r - 0.7}" fill="none" stroke="${colour}" stroke-opacity=".35" stroke-width=".15"/></svg>`
+    + (part !== 'face' ? `<g fill="none" stroke="#a47a45" stroke-opacity=".62">${arch(-72, 6.5, 22)}${arch(72, 6.5, 22)}${arch(-38, 7.5, 22.5)}${arch(38, 7.5, 22.5)}${arch(0, 8.5, 29)}</g>` : '')
+    + (part !== 'lace' ? [1.5, 0.95, 0.45].map((d) => `<circle cx="${x}" cy="${y}" r="${r + d}" fill="#2c1a0c" fill-opacity=".13"/>`).join('')
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#face)"/><circle cx="${x}" cy="${y}" r="${r - 0.7}" fill="none" stroke="${colour}" stroke-opacity=".35" stroke-width=".15"/>` : '') + '</svg>'
 }

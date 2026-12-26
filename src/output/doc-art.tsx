@@ -1,45 +1,25 @@
-/** Drawn scenery for the desert paper: flat shapes in a few sand tones, so it prints cleanly on any printer. */
+/** Ornaments of the almanac, drawn here after the printed ones: lace along head and foot, and a flourish under each ability. */
 import type { ReactNode } from 'react'
 
-const DAY = { sky: '#f0d9b2', disc: '#d9803f', far: '#e6c391', light: '#f3dfbb', shade: '#cf9f67', near: '#faf4e6', nearShade: '#e3c79b', line: '#c0935c', floor: ['#f6e7cc', '#ead3ad', '#f3dfbb', '#dfbb8a', '#ecd1a6'] }
+/** The band that runs along the head and foot of every page, in every edition. */
+export const Lace = ({ foot = false }: { foot?: boolean }): ReactNode => (
+  <svg className={`lace ${foot ? 'lace--foot' : ''}`} aria-hidden="true">
+    <defs>
+      <pattern id="lace" width="56" height="30" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M0 1.5H56" strokeWidth="3" />
+        <path d="M28 27C19 27 12 22 12 15 12 10 16 7 20 7 23.5 7 26 9.5 26 12.5 26 15 24 17 21.5 17M28 27C37 27 44 22 44 15 44 10 40 7 36 7 32.5 7 30 9.5 30 12.5 30 15 32 17 34.5 17" />
+        <path d="M0 24Q7 30 14 24T28 24T42 24T56 24" strokeWidth="1" />
+        <path d="M28 8C30.5 12 30.5 17 28 22 25.5 17 25.5 12 28 8ZM0 9L4 15 0 21-4 15ZM56 9L60 15 56 21 52 15Z" fill="currentColor" stroke="none" />
+        <path d="M7 6.5V6.6M49 6.5V6.6M19 12V12.1M37 12V12.1" strokeWidth="2.6" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="36" fill="currentColor" opacity=".13" /><rect width="100%" height="36" fill="url(#lace)" />
+  </svg>
+)
 
-/** The top of the page: sky, sun and dunes whose nearest slope is the paper itself. */
-export const Horizon = ({ slim = false }: { slim?: boolean }): ReactNode => {
-  const c = DAY
-  return (
-    <svg className={`horizon ${slim ? 'horizon--slim' : ''}`} viewBox={slim ? '0 60 1000 110' : '0 0 1000 170'} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      {/* Everything but the paper-coloured slope stops short of the lower edge, where it would show as a hairline. */}
-      <rect x="-200" y="-400" width="1400" height="550" fill={c.sky} />
-      {!slim && <circle cx="842" cy="70" r="37" fill={c.disc} />}
-      <path d="M-200 118C-60 112 60 100 170 103 300 107 380 92 500 96 640 101 700 86 800 90 900 94 1010 104 1200 98V152H-200Z" fill={c.far} />
-      <path d="M380 170C520 158 610 84 716 76 800 94 900 128 1200 136V166H392Z" fill={c.light} />
-      <path d="M716 76C730 92 700 104 720 118 742 132 712 146 640 166H1200V136C900 128 800 94 716 76Z" fill={c.shade} />
-      {!slim && <><path d="M-200 128C-40 126 110 112 236 106 330 116 450 148 590 166H-200Z" fill={c.near} />
-      <path d="M236 106C252 118 226 128 252 138 284 150 326 154 346 166H590C450 148 330 116 236 106Z" fill={c.nearShade} /></>}
-      <path d="M-200 166C200 154 420 169 640 159 800 151 1000 158 1200 150V210H-200Z" fill={c.near} />
-      <g fill="none" stroke={c.line} strokeWidth=".7" opacity=".7">
-        {!slim && <><path d="M-20 142C60 140 130 133 206 124" /><path d="M20 150C90 148 150 142 218 134" /><path d="M70 157C120 156 180 151 232 145" /></>}
-        <path d="M560 146C610 134 660 112 694 98" /><path d="M590 150C630 140 670 122 700 110" />
-      </g>
-    </svg>
-  )
-}
-
-/** Fills what is left at the foot of a short page. */
-export const Foreground = ({ height }: { height: number }): ReactNode => {
-  const c = DAY
-  return (
-    <svg className="foreground" style={{ height: `${height}pt` }} viewBox="0 0 1000 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <path d="M-200 150C60 140 210 40 372 26 520 60 700 150 1200 168V900H-200Z" fill={c.floor[0]} />
-      <path d="M372 26C402 56 350 84 388 116 430 150 380 190 300 236 240 270 180 300 120 330H1200V168C700 150 520 60 372 26Z" fill={c.floor[1]} />
-      <path d="M100 420C380 380 560 200 772 178 860 206 960 250 1200 262V900H100Z" fill={c.floor[2]} />
-      <path d="M772 178C800 206 752 230 790 262 830 296 770 340 640 420V900H1200V262C960 250 860 206 772 178Z" fill={c.floor[3]} />
-      <path d="M-200 330C40 322 240 300 420 330 600 360 760 410 1200 396V900H-200Z" fill={c.floor[4]} />
-      <g fill="none" stroke={c.line} strokeWidth="1" opacity=".55">
-        <path d="M60 178C160 160 250 110 330 74" /><path d="M90 200C190 180 270 136 340 104" /><path d="M130 222C220 202 300 166 352 136" />
-        <path d="M430 326C540 296 640 244 736 214" /><path d="M470 338C570 310 660 268 744 242" />
-        <path d="M-20 356C160 344 300 350 440 372" /><path d="M-20 378C140 368 280 374 400 392" />
-      </g>
-    </svg>
-  )
-}
+/** A rule with a bud at its middle, in the colour of the text around it. */
+export const Flourish = (): ReactNode => (
+  <div className="flourish" aria-hidden="true">
+    <i /><svg viewBox="-10 -6 20 12"><path d="M0-5.5C2.6-2 2.6 2 0 5.5-2.6 2-2.6-2 0-5.5ZM-2.6 0C-5-3.6-8-3-9.6 0-8 3-5 3.6-2.6 0ZM2.6 0C5-3.6 8-3 9.6 0 8 3 5 3.6 2.6 0Z" fill="currentColor" /></svg><i />
+  </div>
+)

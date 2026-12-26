@@ -5,13 +5,14 @@ import Minus from 'lucide-react/icons/minus'
 import Plus from 'lucide-react/icons/plus'
 import Printer from 'lucide-react/icons/printer'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { measureArt, useArtMeasured } from '../lib/artBounds'
+import { scriptCharacters } from '../lib/doc'
 import { useStore } from '../store'
 import { Button, Empty, Segmented } from '../ui'
-import type { PaperStyle } from './doc-css'
 import { PAPER } from './doc-flow'
 import { downloadOfficialPdf, downloadPictures } from './export-files'
 import { officialPages, type OfficialKind, type OfficialPages, type SheetLook } from './official'
-import { DOCUMENT_NAMES, buildDocument, mendPictures, printDocument, type DocumentKind } from './documents'
+import { DOCUMENT_NAMES, buildDocument, buildMeasured, mendPictures, printDocument, type DocumentKind } from './documents'
 import { LOOKS } from './looks'
 import './sheet.css'
 
@@ -24,7 +25,6 @@ const KINDS: { id: Page; label: string; about: string }[] = [
   { id: 'tokens', label: DOCUMENT_NAMES.tokens, about: 'Character and reminder tokens to cut out' }
 ]
 const isOfficial = (kind: Page): kind is OfficialKind => kind === 'player' || kind === 'storyteller' || kind === 'night'
-const STYLES: { id: PaperStyle; label: string }[] = [{ id: 'desert', label: 'Desert' }, { id: 'parchment', label: 'Parchment' }, { id: 'plain', label: 'Plain' }]
 const SIZES: { id: PageSize; label: string }[] = [{ id: 'A4', label: 'A4' }, { id: 'Letter', label: 'Letter' }]
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3]
 const FIT_LIMIT = 1.3
@@ -118,7 +118,6 @@ export const SheetView = (): ReactNode => {
   const openStudio = useStore((s) => s.openStudio)
   const toast = useStore((s) => s.toast)
   const [kind, setKind] = useState(remembered.kind)
-  const style = useStore((s) => s.settings.paperStyle)
   const look = useStore((s) => s.settings.sheetLook)
   const [zoom, setZoom] = useState(remembered.zoom)
   const [fit, setFit] = useState(1)
@@ -145,7 +144,10 @@ export const SheetView = (): ReactNode => {
     return () => replaced.abort()
   }, [settled, official, pageSize, look, attempt])
   const pagesMade = official && made?.kind === official && made.pageSize === pageSize && made.look === look ? made : null
-  const html = useMemo(() => (official ? '' : buildDocument(settled, kind as DocumentKind, { pageSize, style })), [settled, official, kind, pageSize, style]) || (pagesMade?.html ?? '')
+  // Pictures are measured first, so that every drawing gets the same room on its token.
+  const measured = useArtMeasured()
+  useEffect(() => { void measureArt(scriptCharacters(settled)) }, [settled])
+  const html = useMemo(() => (official ? '' : buildDocument(settled, kind as DocumentKind, { pageSize, look })), [settled, official, kind, pageSize, look, measured]) || (pagesMade?.html ?? '')
   const pages = countPages(html)
 
   const name = doc.meta.name.trim() || 'Untitled script'
@@ -154,7 +156,7 @@ export const SheetView = (): ReactNode => {
     setBusy(what)
     try { await work() } catch (e) { toast({ tone: 'error', message: e instanceof Error ? e.message : String(e) }) } finally { setBusy(null) }
   }
-  const fresh = async (): Promise<string> => (official ? (await officialPages(doc, official, pageSize, look)).html : buildDocument(doc, kind as DocumentKind, { pageSize, style }))
+  const fresh = async (): Promise<string> => (official ? (await officialPages(doc, official, pageSize, look)).html : buildMeasured(doc, kind as DocumentKind, { pageSize, look }))
   const print = (): Promise<void> => run('print', async () => {
     if (official) await downloadOfficialPdf(doc, pageSize, look)
     else await printDocument(await fresh(), fileName)
@@ -180,8 +182,7 @@ export const SheetView = (): ReactNode => {
           {KINDS.map((k) => <button key={k.id} type="button" aria-pressed={k.id === kind} onClick={() => setKind(k.id)}><strong>{k.label}</strong><span>{k.about}</span></button>)}
         </div>
         <div className="sheet__options">
-          {official && <div className="sheet__option"><span>Look</span><Segmented label="Look" options={LOOKS} value={look} onChange={(sheetLook) => setSettings({ sheetLook })} /></div>}
-          {kind === 'almanac' && <div className="sheet__option"><span>Look</span><Segmented label="Look" options={STYLES} value={style} onChange={(paperStyle) => setSettings({ paperStyle })} /></div>}
+          <div className="sheet__option"><span>Look</span><Segmented label="Look" options={LOOKS} value={look} onChange={(sheetLook) => setSettings({ sheetLook })} /></div>
           <div className="sheet__option"><span>Paper</span><Segmented label="Paper size" options={SIZES} value={pageSize} onChange={(size) => setSettings({ pageSize: size })} /></div>
         </div>
         <div className="sheet__actions">

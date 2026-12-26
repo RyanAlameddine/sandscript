@@ -8,8 +8,6 @@ export interface Leafage { tones: [string, string, string][]; wide: number; base
 export const OLIVE: Leafage = { tones: [['#525a27', '#87903f', '#b4b56a'], ['#4a5629', '#75843d', '#a1a95c'], ['#62672a', '#979a47', '#bfbd72']], wide: 0.27, base: 0.6, tip: 1.1, veins: 4 }
 export const OCHRE: Leafage = { tones: [['#74602a', '#a8924a', '#d0bf80'], ['#6b6a2e', '#9a9a4e', '#c4c283'], ['#80632c', '#b3944c', '#d8c084']], wide: 0.17, base: 0.5, tip: 1, veins: 3 }
 export const LIME: Leafage = { tones: [['#84871f', '#bdbd3f', '#dfda72'], ['#748222', '#a8b23b', '#d2d268'], ['#93851f', '#ccb840', '#e6d878']], wide: 0.2, base: 0.5, tip: 0.9, veins: 3 }
-export const SAGE: Leafage = { tones: [['#4f6763', '#7f9a92', '#b1c6ba'], ['#48605f', '#718d8b', '#a3bab3']], wide: 0.2, base: 0.55, tip: 0.9, veins: 3 }
-export const DRY: Leafage = { tones: [['#8a6128', '#c19a50', '#e2c88a'], ['#7d5526', '#b08542', '#d6b474']], wide: 0.18, base: 0.5, tip: 1, veins: 3 }
 const STEM = '#3a2c1f'
 
 /** One leaf growing from (x, y) along `angle`, `l` long. */
