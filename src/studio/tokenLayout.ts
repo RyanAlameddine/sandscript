@@ -25,7 +25,7 @@ export const textWidth = (text: string, font: TokenFont): number => {
 export const NAME_RADIUS = 86
 export const NAME_SPACING = 0.05
 export const NAME_ARC = NAME_RADIUS * ((158 * Math.PI) / 180)
-const NAME_MAX = 19.5
+const NAME_MAX = 20
 
 const nameWidth = (name: string): number => textWidth(name, 'name') + name.length * NAME_SPACING
 /** A name beside the setup flower stops short of it. */
@@ -41,8 +41,8 @@ export const nameReach = (name: string, narrow = false): number => ((nameWidth(n
 
 export interface AbilityLayout { size: number; lines: { text: string; y: number }[]; /** Where the text ends and the art may begin. */ bottom: number }
 /** The text stays inside this circle, and starts below the leaves at the top. */
-const TEXT_RADIUS = 84
-const TEXT_TOP = 28.5
+const TEXT_RADIUS = 86.5
+const TEXT_TOP = 26
 const CAP = 0.72
 const room = (y: number): number => 2 * Math.sqrt(Math.max(0, TEXT_RADIUS ** 2 - (100 - y) ** 2))
 
@@ -51,7 +51,7 @@ const wrap = (words: string[], size: number, squeeze = 1): AbilityLayout['lines'
   const lines: AbilityLayout['lines'] = []
   let line = ''
   let top = TEXT_TOP
-  const fits = (text: string): boolean => textWidth(text, 'ability') * size <= room(top) * squeeze
+  const fits = (text: string): boolean => textWidth(text, 'ability') * size <= room(top + size * 0.2) * squeeze
   for (const word of words) {
     const longer = line ? `${line} ${word}` : word
     if (fits(longer)) { line = longer; continue }
@@ -72,7 +72,7 @@ export const layoutAbility = (ability: string): AbilityLayout | null => {
   const words = glued.split(/[^\S\u00a0]+/).filter(Boolean).map((w) => (w.length > 26 ? `${w.slice(0, 25)}…` : w))
   if (!words.length) return null
   const done = (size: number, lines: AbilityLayout['lines']): AbilityLayout => ({ size, lines, bottom: lines[lines.length - 1].y + size * 0.3 })
-  for (let size = 9.8; size >= 5.6; size -= 0.2) {
+  for (let size = 10.9; size >= 5.6; size -= 0.2) {
     const lines = wrap(words, size)
     if (!lines || lines[lines.length - 1].y > 82) continue
     // No lonely last word: the narrowest setting that needs no more lines.

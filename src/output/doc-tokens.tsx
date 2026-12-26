@@ -79,7 +79,7 @@ export const TokenPages = ({ doc, size, look }: { doc: ScriptDoc; size: PageSize
   return (sheets.length ? sheets : [{ characters: [], reminders: [] } as Sheet]).map((sheet, i) => (
     <section key={i} className="page" style={vars({ '--pad': '12mm', '--note': '6mm' })}>
       <p className="sheet-note">{doc.meta.name.trim() || 'Untitled script'}, tokens {i + 1} of {Math.max(1, sheets.length)}. Print at 100% (actual size) so that character tokens are 45 mm across and reminders 25 mm.</p>
-      {sheet.characters.map(({ c, ...s }) => <div key={c.id} className="cut" data-team={c.team} data-token={c.id} style={at(s, CHARACTER)}><Token character={c} size={(CHARACTER / 25.4) * 96} showName showAbility leaf={look === 'dune' ? 'dark' : undefined} /></div>)}
+      {sheet.characters.map(({ c, ...s }) => <div key={c.id} className="cut" data-team={c.team} data-token={c.id} style={at(s, CHARACTER)}><Token character={c} size={(CHARACTER / 25.4) * 96} showName showAbility edition={look === 'dune' ? 'dune' : undefined} /></div>)}
       {sheet.reminders.map(({ c, text, ...s }, k) => <div key={k} className="cut" data-reminder={c.id} style={at(s, REMINDER)}><ReminderFace character={c} text={text} /></div>)}
     </section>
   ))
